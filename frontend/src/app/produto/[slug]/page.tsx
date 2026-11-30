@@ -2,18 +2,17 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { fetchProductBySlug, fetchProducts } from '@/lib/api';
 import { ProductDetailClient } from '@/components/product/product-detail-client';
+import { FaqSection } from '@/components/seo/faq-section';
+import {
+  buildProductGraphJsonLd,
+  getSiteUrl,
+  sanitizeSeoText,
+  serializeJsonLd,
+  toAbsoluteUrl,
+} from '@/lib/site-seo';
 
 export const dynamic = 'force-dynamic';
 export const dynamicParams = true;
-
-function getSiteUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://evorah.com.br';
-  try {
-    return new URL(raw).toString().replace(/\/$/, '');
-  } catch {
-    return 'https://evorah.com.br';
-  }
-}
 
 export async function generateMetadata({
   params,
@@ -30,27 +29,51 @@ export async function generateMetadata({
     };
   }
 
-  const description =
-    (product.description || '').slice(0, 158) ||
-    `${product.name} em ${product.material} com acabamento de joalheria e garantia vitalícia contra oxidação.`;
-  const primaryImage = product.images?.[0] || '/images/editorial-hand.webp';
+  const siteUrl = getSiteUrl();
+  const effectivePrice = Number(product.promotionalPrice || product.price).toFixed(2);
+  const material = product.material || 'Aço Cirúrgico 316L';
+  const cleanDesc = sanitizeSeoText(product.description, 125);
+  const description = cleanDesc
+    ? `${cleanDesc} À prova d'água, frete grátis e garantia vitalícia.`
+    : `${product.name} em ${material}. À prova d'água, hipoalergênica, frete grátis para todo o Brasil e Garantia Vitalícia EVORAH.`;
+  const primaryImage = toAbsoluteUrl(
+    product.images?.[0] || '/images/hero-campaign-1.jpg',
+    siteUrl
+  );
 
   return {
-    title: product.name,
-    description,
+    title: `${product.name} em ${material}`,
+    description: sanitizeSeoText(description, 160),
     alternates: {
       canonical: `/produto/${product.slug}`,
     },
     openGraph: {
+      type: 'website',
+      locale: 'pt_BR',
+      siteName: 'EVORAH EXPERIENCE',
       title: `${product.name} | EVORAH`,
-      description,
+      description: sanitizeSeoText(description, 160),
       url: `/produto/${product.slug}`,
       images: [
         {
           url: primaryImage,
-          alt: product.name,
+          alt: `${product.name} — ${material} EVORAH`,
         },
       ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${product.name} | EVORAH`,
+      description: sanitizeSeoText(description, 160),
+      images: [primaryImage],
+    },
+    other: {
+      'product:brand': 'EVORAH',
+      'product:availability': 'in stock',
+      'product:condition': 'new',
+      'product:price:amount': effectivePrice,
+      'product:price:currency': 'BRL',
+      'product:retailer_item_id': product.id,
     },
   };
 }
@@ -72,69 +95,8 @@ export default async function ProductDetailPage({
     .slice(0, 4);
 
   const siteUrl = getSiteUrl();
-  const effectivePrice = product
-    ? Number(product.promotionalPrice || product.price).toFixed(2)
-    : null;
-
   const productJsonLd = product
-    ? JSON.stringify({
-        '@context': 'https://schema.org',
-        '@graph': [
-          {
-            '@type': 'Product',
-            '@id': `${siteUrl}/produto/${product.slug}#product`,
-            name: product.name,
-            description: product.description,
-            image: product.images,
-            sku: product.id,
-            material: product.material || 'Aço Cirúrgico 316L',
-            brand: {
-              '@type': 'Brand',
-              name: 'EVORAH',
-            },
-            offers: {
-              '@type': 'Offer',
-              url: `${siteUrl}/produto/${product.slug}`,
-              priceCurrency: 'BRL',
-              price: effectivePrice,
-              availability: 'https://schema.org/InStock',
-              itemCondition: 'https://schema.org/NewCondition',
-            },
-            ...(product.reviewsCount > 0
-              ? {
-                  aggregateRating: {
-                    '@type': 'AggregateRating',
-                    ratingValue: Number(product.rating || 5).toFixed(1),
-                    reviewCount: product.reviewsCount,
-                  },
-                }
-              : {}),
-          },
-          {
-            '@type': 'BreadcrumbList',
-            itemListElement: [
-              {
-                '@type': 'ListItem',
-                position: 1,
-                name: 'Início',
-                item: `${siteUrl}/`,
-              },
-              {
-                '@type': 'ListItem',
-                position: 2,
-                name: 'Catálogo',
-                item: `${siteUrl}/produtos`,
-              },
-              {
-                '@type': 'ListItem',
-                position: 3,
-                name: product.name,
-                item: `${siteUrl}/produto/${product.slug}`,
-              },
-            ],
-          },
-        ],
-      }).replace(/</g, '\\u003c')
+    ? serializeJsonLd(buildProductGraphJsonLd(product, siteUrl))
     : null;
 
   return (
@@ -150,6 +112,18 @@ export default async function ProductDetailPage({
         relatedProducts={relatedProducts}
         slug={slug}
       />
+      {product && (
+        <div className="w-full bg-brand-background px-4 sm:px-8 lg:px-12 pb-16">
+          <div className="max-w-[1300px] mx-auto">
+            <FaqSection
+              compact
+              eyebrow="Dúvidas sobre esta peça"
+              title="Resistência à Água, Garantia e Troca Grátis"
+              subtitle="Respostas diretas sobre durabilidade no mar e suor, materiais hipoalergênicos e política de envio EVORAH."
+            />
+          </div>
+        </div>
+      )}
     </>
   );
 }

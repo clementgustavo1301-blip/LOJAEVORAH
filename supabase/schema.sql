@@ -137,6 +137,8 @@ CREATE TABLE IF NOT EXISTS public.customer_wishlists (
 -- Garante colunas em bancos já existentes
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS payment_id TEXT;
 ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS attribution JSONB;
+ALTER TABLE public.orders ADD COLUMN IF NOT EXISTS meta_purchase_sent_at TIMESTAMPTZ;
 
 -- 6. Índices de Performance
 CREATE INDEX IF NOT EXISTS idx_products_category_id ON public.products(category_id);
@@ -490,3 +492,44 @@ DROP POLICY IF EXISTS "Admin exclusão de regras de kit" ON public.kit_settings;
 CREATE POLICY "Admin exclusão de regras de kit" ON public.kit_settings FOR DELETE TO authenticated USING ((SELECT private.is_admin()));
 
 INSERT INTO public.kit_settings (id) VALUES ('default') ON CONFLICT (id) DO NOTHING;
+
+-- 10. Configurações de Marketing, Meta Ads (Pixel + CAPI) e Verificação de Domínio SEO
+CREATE TABLE IF NOT EXISTS public.marketing_settings (
+  id TEXT PRIMARY KEY DEFAULT 'default',
+  pixel_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  meta_pixel_id TEXT,
+  meta_domain_verification TEXT,
+  google_site_verification TEXT,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+GRANT SELECT ON public.marketing_settings TO anon, authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.marketing_settings TO authenticated;
+ALTER TABLE public.marketing_settings ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Leitura publica de marketing_settings" ON public.marketing_settings;
+CREATE POLICY "Leitura publica de marketing_settings" ON public.marketing_settings FOR SELECT TO anon, authenticated USING (true);
+
+DROP POLICY IF EXISTS "Admin insercao de marketing_settings" ON public.marketing_settings;
+CREATE POLICY "Admin insercao de marketing_settings" ON public.marketing_settings FOR INSERT TO authenticated WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admin atualizacao de marketing_settings" ON public.marketing_settings;
+CREATE POLICY "Admin atualizacao de marketing_settings" ON public.marketing_settings FOR UPDATE TO authenticated USING ((SELECT private.is_admin())) WITH CHECK ((SELECT private.is_admin()));
+
+DROP POLICY IF EXISTS "Admin exclusao de marketing_settings" ON public.marketing_settings;
+CREATE POLICY "Admin exclusao de marketing_settings" ON public.marketing_settings FOR DELETE TO authenticated USING ((SELECT private.is_admin()));
+
+INSERT INTO public.marketing_settings (id) VALUES ('default') ON CONFLICT (id) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS public.marketing_secrets (
+  id TEXT PRIMARY KEY DEFAULT 'default',
+  meta_capi_access_token TEXT,
+  meta_test_event_code TEXT,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+REVOKE ALL ON public.marketing_secrets FROM PUBLIC, anon, authenticated;
+GRANT ALL ON public.marketing_secrets TO service_role;
+ALTER TABLE public.marketing_secrets ENABLE ROW LEVEL SECURITY;
+
+INSERT INTO public.marketing_secrets (id) VALUES ('default') ON CONFLICT (id) DO NOTHING;

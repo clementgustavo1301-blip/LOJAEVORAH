@@ -1,14 +1,49 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { fetchProducts } from '@/lib/api';
 import { ProductCard } from '@/components/product/product-card';
 import { HeroRotatingBanner } from '@/components/home/hero-banners';
 import { CategoryIcon, CategoryIconName } from '@/components/home/category-icons';
+import { FaqSection } from '@/components/seo/faq-section';
 import { EDITORIAL_HAND_BLUR_DATA_URL } from '@/lib/media-placeholders';
 import { ArrowRight } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'EVORAH EXPERIENCE | Joias em Aço Cirúrgico 316L & Prata 925 À Prova D\'Água',
+  description:
+    'Correntes, pulseiras, anéis e pingentes em Aço Cirúrgico 316L e Prata 925 que não escurecem na água, mar ou suor. Frete grátis para todo o Brasil, 5% OFF no PIX e Garantia Vitalícia.',
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'pt_BR',
+    siteName: 'EVORAH EXPERIENCE',
+    title: 'EVORAH EXPERIENCE | Joias em Aço Cirúrgico 316L & Prata 925',
+    description:
+      'Joias à prova d\'água e hipoalergênicas com Garantia Vitalícia contra oxidação, frete grátis e até 10% OFF montando seu Kit.',
+    url: '/',
+    images: [
+      {
+        url: '/images/hero-campaign-1.jpg',
+        width: 1408,
+        height: 768,
+        alt: 'Coleção EVORAH EXPERIENCE — Joias em Aço Cirúrgico 316L e Prata 925',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'EVORAH EXPERIENCE | Joias em Aço Cirúrgico 316L & Prata 925',
+    description:
+      'Correntes, anéis e pulseiras à prova d\'água com Garantia Vitalícia e frete grátis.',
+    images: ['/images/hero-campaign-1.jpg'],
+  },
+};
 
 const CATEGORIES: { name: string; slug: CategoryIconName }[] = [
   { name: 'Correntes', slug: 'correntes' },
@@ -26,10 +61,10 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col w-full bg-brand-background text-brand-text">
-      {/* 1. Hero Rotativo Automático a cada 4s (Oferta de Final de Ano + Coleções, sem botões) */}
+      {/* 1. Hero Editorial */}
       <HeroRotatingBanner />
 
-      {/* 2. Mais Vendidos (logo abaixo do banner) */}
+      {/* 2. Mais Vendidos */}
       <section className="py-12 sm:py-16 px-6 sm:px-10 lg:px-12 border-b border-brand-border bg-white">
         <div className="max-w-[1380px] mx-auto">
           <div className="flex items-end justify-between mb-8">
@@ -72,7 +107,7 @@ export default async function HomePage() {
 
       {/* 3. Pilares Arquitetônicos */}
       <section className="border-b border-brand-border bg-white px-6 sm:px-10 lg:px-12 py-7">
-        <div className="max-w-[1380px] mx-auto grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-10 divide-y sm:divide-y-0 sm:divide-x divide-brand-border">
+        <div className="max-w-[1380px] mx-auto grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-10 divide-y sm:divide-y-0 sm:divide-x divide-brand-border">
           <div className="sm:pr-8 pt-3 sm:pt-0 first:pt-0">
             <span className="text-[10px] font-mono text-brand-gold tracking-[0.2em] block mb-1">
               01
@@ -85,15 +120,30 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <div className="sm:pl-8 pt-5 sm:pt-0">
+          <div className="sm:px-8 pt-5 sm:pt-0">
             <span className="text-[10px] font-mono text-brand-gold tracking-[0.2em] block mb-1">
               02
             </span>
             <h2 className="text-xs font-semibold text-brand-text uppercase tracking-[0.16em]">
-              Hipoalergênico
+              Hipoalergênico 316L &amp; Prata 925
             </h2>
             <p className="text-xs text-brand-textMuted mt-1 leading-relaxed">
-              Aço cirúrgico 316L e Prata 925 livres de níquel reativo, gentis com a pele.
+              Ligas nobres livres de níquel reativo, seguras para uso contínuo na pele.
+            </p>
+          </div>
+
+          <div className="sm:pl-8 pt-5 sm:pt-0">
+            <span className="text-[10px] font-mono text-brand-gold tracking-[0.2em] block mb-1">
+              03
+            </span>
+            <h2 className="text-xs font-semibold text-brand-text uppercase tracking-[0.16em]">
+              Monte seu Kit até 10% OFF
+            </h2>
+            <p className="text-xs text-brand-textMuted mt-1 leading-relaxed">
+              Combine correntes, pulseiras e anéis no mesmo banho com desconto automático.{' '}
+              <Link href="/monte-seu-kit" className="text-brand-text underline underline-offset-4 hover:text-brand-gold">
+                Criar kit
+              </Link>
             </p>
           </div>
         </div>
@@ -145,7 +195,7 @@ export default async function HomePage() {
           <div className="lg:col-span-6 relative aspect-[16/11] bg-white/5 border border-white/10 overflow-hidden">
             <Image
               src="/images/editorial-hand.webp"
-              alt="Detalhe de joias artesanais EVORAH em Aço Cirúrgico e Prata 925"
+              alt="Detalhe de joias artesanais EVORAH em Aço Cirúrgico 316L e Prata 925"
               fill
               placeholder="blur"
               blurDataURL={EDITORIAL_HAND_BLUR_DATA_URL}
@@ -164,13 +214,21 @@ export default async function HomePage() {
             <p className="text-sm text-white/70 font-light leading-relaxed max-w-[48ch] mb-8">
               Cada elo e cada face de nossas peças são concebidos para acompanhar seu ritmo diário. No mar, no treino ou nos momentos marcantes, a EVORAH entrega pureza estrutural e durabilidade inalterável.
             </p>
-            <Link
-              href="/produtos"
-              className="h-11 px-7 bg-brand-gold text-[#0A0A0A] hover:bg-white inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors"
-            >
-              <span>Conhecer a coleção</span>
-              <ArrowRight className="w-3.5 h-3.5 stroke-[1.75]" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href="/produtos"
+                className="h-11 px-7 bg-brand-gold text-[#0A0A0A] hover:bg-white inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors"
+              >
+                <span>Conhecer a coleção</span>
+                <ArrowRight className="w-3.5 h-3.5 stroke-[1.75]" />
+              </Link>
+              <Link
+                href="/monte-seu-kit"
+                className="h-11 px-6 border border-white/25 text-white hover:border-brand-gold hover:text-brand-gold inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors"
+              >
+                <span>Monte seu Kit</span>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -208,6 +266,9 @@ export default async function HomePage() {
           )}
         </div>
       </section>
+
+      {/* 7. FAQ Editorial para SEO & Motores Generativos (GEO) */}
+      <FaqSection />
     </div>
   );
 }

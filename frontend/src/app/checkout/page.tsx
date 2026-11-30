@@ -30,6 +30,12 @@ import {
   TurnstileWidget,
   isTurnstileClientEnabled,
 } from '@/components/security/turnstile-widget';
+import {
+  getStoredOrderAttribution,
+  trackMetaAddPaymentInfo,
+  trackMetaBrowserPurchaseOnce,
+  trackMetaInitiateCheckout,
+} from '@/lib/meta-attribution';
 import { CustomerAddress, OrderCreatePayload, OrderPaymentStatus } from '@/types';
 import {
   CreditCard,
@@ -94,6 +100,7 @@ export default function CheckoutPage() {
   const [saveAddressToAccount, setSaveAddressToAccount] = useState(true);
   const hasPrefilledProfileRef = useRef(false);
   const hasPrefilledAddressRef = useRef(false);
+  const hasTrackedInitiateCheckoutRef = useRef(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -288,6 +295,34 @@ export default function CheckoutPage() {
   const isBrickActiveStep =
     step === 3 && formData.paymentMethod === 'CREDIT_CARD' && hasMercadoPagoPublicKey;
 
+  useEffect(() => {
+    if (items.length === 0 || hasTrackedInitiateCheckoutRef.current) return;
+    hasTrackedInitiateCheckoutRef.current = true;
+    trackMetaInitiateCheckout({
+      items: items.map((it) => ({
+        id: it.productId,
+        quantity: it.quantity,
+        price: it.price,
+      })),
+      value: finalTotal,
+    });
+  }, [items, finalTotal]);
+
+  useEffect(() => {
+    if (!orderConfirmed?.orderNumber || orderConfirmed.paymentStatus !== 'PAID') {
+      return;
+    }
+    trackMetaBrowserPurchaseOnce({
+      orderNumber: orderConfirmed.orderNumber,
+      value: orderConfirmed.total,
+      items: (orderConfirmed.items || []).map((it) => ({
+        id: it.productId || it.id,
+        quantity: it.quantity,
+        price: it.unitPrice,
+      })),
+    });
+  }, [orderConfirmed]);
+
   const buildOrderPayload = useCallback((): OrderCreatePayload => ({
     customerName: formData.name,
     customerEmail: formData.email,
@@ -316,6 +351,7 @@ export default function CheckoutPage() {
     couponCode: coupon,
     captchaToken: captchaToken || undefined,
     website: honeypot,
+    attribution: getStoredOrderAttribution(),
   }), [formData, items, coupon, captchaToken, honeypot]);
 
   const applyConfirmedPayment = useCallback(
@@ -504,6 +540,7 @@ export default function CheckoutPage() {
       shippingFee,
       items: items.map((item) => ({
         id: item.id,
+        productId: item.productId,
         name: item.product.name,
         finish: item.finish,
         size: item.size,
@@ -527,6 +564,23 @@ export default function CheckoutPage() {
     try {
       const payload = buildOrderPayload();
       const snapshot = buildConfirmationSnapshot();
+      trackMetaAddPaymentInfo({
+        paymentType: payload.paymentMethod,
+        value: finalTotal,
+        items: items.map((it) => ({
+          id: it.productId,
+          quantity: it.quantity,
+          price: it.price,
+        })),
+        userData: {
+          email: formData.email,
+          phone: formData.phone,
+          fullName: formData.name,
+          city: formData.city,
+          state: formData.state,
+          cep: formData.cep,
+        },
+      });
       const result = await createOrder({
         ...payload,
         simulatedOutcome,
@@ -570,6 +624,23 @@ export default function CheckoutPage() {
     try {
       const payload = buildOrderPayload();
       const snapshot = buildConfirmationSnapshot();
+      trackMetaAddPaymentInfo({
+        paymentType: 'CREDIT_CARD',
+        value: finalTotal,
+        items: items.map((it) => ({
+          id: it.productId,
+          quantity: it.quantity,
+          price: it.price,
+        })),
+        userData: {
+          email: formData.email,
+          phone: formData.phone,
+          fullName: formData.name,
+          city: formData.city,
+          state: formData.state,
+          cep: formData.cep,
+        },
+      });
       const res = await fetch('/api/checkout/card', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

@@ -16,6 +16,7 @@ import {
   persistServerOrder,
   resolveWebhookNotificationUrl,
 } from '@/lib/mercadopago-server';
+import { sanitizeIncomingAttribution } from '@/lib/meta-capi-server';
 
 async function resolveAuthenticatedUserId(): Promise<string | null> {
   try {
@@ -87,6 +88,11 @@ export async function POST(req: Request) {
     const shippingMethod = String(body.shippingMethod || 'Expresso');
     const items = Array.isArray(body.items) ? body.items : [];
     const installments = Math.max(1, Math.min(12, Math.floor(Number(body.installments) || 1)));
+    const attribution = sanitizeIncomingAttribution(
+      body.attribution,
+      clientIp,
+      req.headers.get('user-agent')
+    );
 
     if (!customerEmail) {
       return NextResponse.json(
@@ -179,6 +185,7 @@ export async function POST(req: Request) {
           discount: totals.discount,
           total: totals.total,
           installments,
+          attribution,
           simulated: false,
           createdAt: nowIso,
           updatedAt: nowIso,
@@ -231,6 +238,7 @@ export async function POST(req: Request) {
         discount: totals.discount,
         total: totals.total,
         installments,
+        attribution,
         simulated: true,
         createdAt: nowIso,
         updatedAt: nowIso,

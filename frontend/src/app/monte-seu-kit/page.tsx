@@ -3,13 +3,41 @@ import { fetchCategories, fetchProducts } from '@/lib/api';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { DEFAULT_KIT_SETTINGS, mapKitSettingsRow } from '@/lib/kit-pricing';
 import { KitBuilderClient } from '@/components/kit/kit-builder-client';
+import { getSiteUrl, serializeJsonLd } from '@/lib/site-seo';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Monte seu Kit',
+  title: 'Monte seu Kit de Joias em Aço 316L & Prata 925 com até 10% OFF',
   description:
-    'Combine correntes, pulseiras, anéis e pingentes em Aço Cirúrgico 316L e Prata 925 no seu estilo com desconto progressivo de até 10% OFF.',
+    'Personalize seu Kit EVORAH combinando correntes, pulseiras, anéis e pingentes à prova d\'água com desconto progressivo automático de até 10% OFF + 5% OFF no PIX e frete grátis.',
+  alternates: {
+    canonical: '/monte-seu-kit',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'pt_BR',
+    siteName: 'EVORAH EXPERIENCE',
+    title: 'Monte seu Kit EVORAH | Até 10% OFF + Frete Grátis',
+    description:
+      'Escolha suas peças em Aço Cirúrgico 316L e Prata 925 nos acabamentos Prateado, Dourado ou Ônix e desbloqueie desconto progressivo.',
+    url: '/monte-seu-kit',
+    images: [
+      {
+        url: '/images/hero-campaign-2.jpg',
+        width: 1408,
+        height: 768,
+        alt: 'Monte seu Kit EVORAH — Correntes, Pulseiras e Anéis em Aço 316L',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Monte seu Kit EVORAH | Até 10% OFF + Frete Grátis',
+    description:
+      'Combine correntes, pulseiras, anéis e pingentes à prova d\'água com desconto progressivo.',
+    images: ['/images/hero-campaign-2.jpg'],
+  },
 };
 
 async function loadInitialKitSettings() {
@@ -38,11 +66,50 @@ export default async function MonteSeuKitPage() {
     loadInitialKitSettings(),
   ]);
 
+  const siteUrl = getSiteUrl();
+  const kitJsonLd = serializeJsonLd({
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': `${siteUrl}/monte-seu-kit#webpage`,
+        url: `${siteUrl}/monte-seu-kit`,
+        name: settings.title || 'Monte seu Kit EVORAH',
+        description: settings.subtitle,
+        inLanguage: 'pt-BR',
+        isPartOf: { '@id': `${siteUrl}/#website` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Início',
+            item: `${siteUrl}/`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Monte seu Kit',
+            item: `${siteUrl}/monte-seu-kit`,
+          },
+        ],
+      },
+    ],
+  });
+
   return (
-    <KitBuilderClient
-      initialProducts={products}
-      initialCategories={categories}
-      initialSettings={settings}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: kitJsonLd }}
+      />
+      <KitBuilderClient
+        initialProducts={products}
+        initialCategories={categories}
+        initialSettings={settings}
+      />
+    </>
   );
 }

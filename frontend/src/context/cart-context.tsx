@@ -10,6 +10,7 @@ import {
   DEFAULT_KIT_SETTINGS,
   sanitizeKitSettings,
 } from '@/lib/kit-pricing';
+import { trackMetaAddToCart } from '@/lib/meta-attribution';
 
 export interface KitSelectionEntry {
   product: Product;
@@ -212,6 +213,18 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (openMiniCart) {
         setIsMiniCartOpen(true);
       }
+
+      trackMetaAddToCart({
+        items: [
+          {
+            id: product.id,
+            name: product.name,
+            quantity,
+            price: unitPrice,
+          },
+        ],
+        value: unitPrice * quantity,
+      });
     },
     []
   );
@@ -261,6 +274,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (openMiniCart) {
         setIsMiniCartOpen(true);
       }
+
+      const kitLines = entries.map((entry) => {
+        const unit = entry.product.promotionalPrice || entry.product.price;
+        return {
+          id: entry.product.id,
+          name: entry.product.name,
+          quantity: 1,
+          price: unit,
+        };
+      });
+      trackMetaAddToCart({
+        items: kitLines,
+        value: kitLines.reduce((acc, it) => acc + it.price * it.quantity, 0),
+      });
     },
     [kitSettings.allowCouponStacking]
   );

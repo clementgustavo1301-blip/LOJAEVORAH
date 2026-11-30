@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { fetchProductBySlug, getStoredProductsSnapshot } from '@/lib/api';
 import { isSupabaseConfigured } from '@/lib/supabase/client';
 import { fetchAddressByCep, formatCepInput } from '@/lib/cep';
+import { trackMetaViewContent } from '@/lib/meta-attribution';
 import { useCart } from '@/context/cart-context';
 import { FinishType, Product } from '@/types';
 import { SwatchSelector, FINISH_DETAILS } from '@/components/ui/swatch-selector';
@@ -45,6 +46,18 @@ export function ProductDetailClient({
   const [shippingResult, setShippingResult] = useState<string | null>(null);
   const [activeAccordion, setActiveAccordion] = useState<string | null>('specs');
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const trackedViewProductIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!product?.id || trackedViewProductIdRef.current === product.id) return;
+    trackedViewProductIdRef.current = product.id;
+    trackMetaViewContent({
+      id: product.id,
+      name: product.name,
+      price: product.promotionalPrice || product.price,
+      category: product.category?.name,
+    });
+  }, [product?.id, product?.name, product?.price, product?.promotionalPrice, product?.category?.name]);
 
   // Sincroniza com o servidor e só usa snapshot local em modo demo offline
   useEffect(() => {

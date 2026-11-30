@@ -540,6 +540,7 @@ export function saveCompletedOrderLocally(params: {
     fulfillmentStatus: 'PENDING_SUPPLIER',
     supplierName: firstProduct?.supplierName || 'Fornecedor Parceiro',
     supplierUrl: firstProduct?.supplierUrl || '',
+    attribution: params.payload.attribution || null,
     items: mappedItems,
   };
 
@@ -609,6 +610,7 @@ export async function createOrder(
       couponCode: payload.couponCode,
       captchaToken: payload.captchaToken,
       website: payload.website,
+      attribution: payload.attribution,
       simulatedOutcome: payload.simulatedOutcome,
       installments: payload.installments || 1,
     }),
@@ -704,6 +706,19 @@ function mapOrder(row: any): Order {
     installments: row.installments || 1,
     createdAt: row.created_at,
     items,
+    attribution:
+      row.attribution && typeof row.attribution === 'object'
+        ? row.attribution
+        : typeof row.attribution === 'string'
+        ? (() => {
+            try {
+              return JSON.parse(row.attribution);
+            } catch {
+              return null;
+            }
+          })()
+        : null,
+    metaPurchaseSentAt: row.meta_purchase_sent_at || null,
     fulfillmentStatus: (row.fulfillment_status as FulfillmentStatus) || 'PENDING_SUPPLIER',
     supplierOrderId: row.supplier_order_id,
     supplierName: row.supplier_name || items[0]?.supplierName || 'Fornecedor Parceiro',

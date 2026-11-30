@@ -2,8 +2,9 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { OrderPaymentStatus, ShippingAddress } from '@/types';
+import type { OrderAttribution, OrderPaymentStatus, ShippingAddress } from '@/types';
 import { createSupabaseAdminClient } from './supabase/server';
+import { dispatchOrderPaidMetaCapi } from './meta-capi-server';
 import {
   calculateOrderDiscounts,
   DEFAULT_KIT_SETTINGS,
@@ -41,6 +42,7 @@ export interface ServerOrderRecord {
   discount: number;
   total: number;
   installments: number;
+  attribution?: (OrderAttribution & { clientIp?: string; userAgent?: string }) | null;
   simulated: boolean;
   createdAt: string;
   updatedAt: string;
@@ -365,6 +367,7 @@ export async function persistServerOrder(
       pix_code: record.pixCode ?? null,
       pix_qr_code_base64: record.pixQrCodeBase64 ?? null,
       pix_ticket_url: record.pixTicketUrl ?? null,
+      attribution: record.attribution ?? null,
     };
 
     let inserted: { id: string } | null = null;
@@ -398,6 +401,20 @@ export async function persistServerOrder(
           quantity: it.quantity,
         }))
       );
+    }
+
+    if (record.paymentStatus === 'PAID') {
+      await dispatchOrderPaidMetaCapi({
+        orderNumber: record.orderNumber,
+        total: record.total,
+        userId: record.userId,
+        customerName: record.customerName,
+        customerEmail: record.customerEmail,
+        customerPhone: record.customerPhone,
+        shippingAddress: record.shippingAddress,
+        items: resolvedItems,
+        attribution: record.attribution || null,
+      }).catch(() => {});
     }
   } catch {
     // Fallback local já preservado em dev quando Supabase está inacessível
@@ -474,6 +491,13 @@ export async function updateServerOrderPaymentStatus(params: {
           fulfillment_status: row.fulfillment_status || 'PENDING_SUPPLIER',
         })
         .eq('id', row.id);
+
+      if (paymentStatus === 'PAID') {
+        await dispatchOrderPaidMetaCapi({
+          orderNumber: row.order_number,
+          total: Number(row.total),
+        }).catch(() => {});
+      }
 
       return {
         orderNumber: row.order_number,

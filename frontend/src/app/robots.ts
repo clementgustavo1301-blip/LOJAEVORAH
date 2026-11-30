@@ -1,13 +1,31 @@
 import type { MetadataRoute } from 'next';
+import { getSiteUrl } from '@/lib/site-seo';
 
-function getSiteUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://evorah.com.br';
-  try {
-    return new URL(raw).toString().replace(/\/$/, '');
-  } catch {
-    return 'https://evorah.com.br';
-  }
-}
+const PUBLIC_ALLOW = [
+  '/',
+  '/produtos',
+  '/produto/',
+  '/monte-seu-kit',
+  '/garantia',
+  '/trocas-e-devolucoes',
+  '/privacidade',
+  '/api/feeds/',
+];
+
+const PRIVATE_DISALLOW = [
+  '/admin/',
+  '/api/',
+  '/checkout',
+  '/carrinho',
+  '/rastreio',
+  '/favoritos',
+  '/design-system',
+  '/conta',
+  '/entrar',
+  '/cadastro',
+  '/recuperar-senha',
+  '/redefinir-senha',
+];
 
 export default function robots(): MetadataRoute.Robots {
   const siteUrl = getSiteUrl();
@@ -16,25 +34,27 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
-        allow: [
-          '/',
-          '/produtos',
-          '/produto/',
-          '/garantia',
-          '/trocas-e-devolucoes',
-          '/privacidade',
+        allow: PUBLIC_ALLOW,
+        disallow: PRIVATE_DISALLOW,
+      },
+      {
+        userAgent: [
+          'Googlebot',
+          'Googlebot-Image',
+          'Storebot-Google',
+          'facebookexternalhit',
+          'Facebot',
+          'meta-externalagent',
+          'GPTBot',
+          'OAI-SearchBot',
+          'PerplexityBot',
+          'ClaudeBot',
         ],
-        disallow: [
-          '/admin/',
-          '/api/',
-          '/checkout',
-          '/carrinho',
-          '/rastreio',
-          '/favoritos',
-          '/design-system',
-        ],
+        allow: PUBLIC_ALLOW,
+        disallow: PRIVATE_DISALLOW,
       },
     ],
+    host: siteUrl,
     sitemap: `${siteUrl}/sitemap.xml`,
   };
 }

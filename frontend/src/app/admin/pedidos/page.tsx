@@ -35,6 +35,7 @@ import {
   XCircle,
   Trash2,
   MessageCircle,
+  Megaphone,
 } from 'lucide-react';
 
 export default function AdminPedidosPage() {
@@ -255,7 +256,17 @@ Cidade/UF: ${addr.city || ''}${addr.state ? ` - ${addr.state}` : ''}`;
       const matchEmail = (order.customerEmail || '').toLowerCase().includes(q);
       const matchSupplier = (order.supplierName || '').toLowerCase().includes(q);
       const matchTracking = (order.trackingCode || '').toLowerCase().includes(q);
-      return Boolean(matchNumber || matchCustomer || matchEmail || matchSupplier || matchTracking);
+      const matchCampaign = (order.attribution?.utmCampaign || '').toLowerCase().includes(q);
+      const matchSource = (order.attribution?.utmSource || '').toLowerCase().includes(q);
+      return Boolean(
+        matchNumber ||
+          matchCustomer ||
+          matchEmail ||
+          matchSupplier ||
+          matchTracking ||
+          matchCampaign ||
+          matchSource
+      );
     }
     return true;
   });
@@ -444,6 +455,28 @@ Cidade/UF: ${addr.city || ''}${addr.state ? ` - ${addr.state}` : ''}`;
                           <span className="text-xs text-brand-textMuted">
                             • {order.createdAt ? new Date(order.createdAt).toLocaleDateString('pt-BR') : 'Hoje'}
                           </span>
+
+                          {(order.attribution?.utmSource ||
+                            order.attribution?.utmCampaign ||
+                            order.attribution?.fbclid) && (
+                            <span className="px-2 py-0.5 rounded-sm bg-[#0A0A0A] text-[#C9A452] text-[11px] font-medium inline-flex items-center gap-1">
+                              <Megaphone className="w-3 h-3" />
+                              <span>
+                                {order.attribution?.fbclid ||
+                                (order.attribution?.utmSource || '').toLowerCase().includes('meta') ||
+                                (order.attribution?.utmSource || '').toLowerCase().includes('fb') ||
+                                (order.attribution?.utmSource || '').toLowerCase().includes('ig')
+                                  ? 'Meta Ads'
+                                  : order.attribution?.utmSource || 'Campanha'}
+                                {order.attribution?.utmCampaign
+                                  ? ` • ${order.attribution.utmCampaign}`
+                                  : ''}
+                                {order.attribution?.utmContent
+                                  ? ` (${order.attribution.utmContent})`
+                                  : ''}
+                              </span>
+                            </span>
+                          )}
                         </div>
 
                         {/* Cliente */}

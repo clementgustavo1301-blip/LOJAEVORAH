@@ -1,0 +1,18 @@
+# SEO, GEO & Meta Ads Traffic Architecture — EVORAH
+
+## Goal
+Posicionar a EVORAH para ranqueamento orgânico no Google e motores de IA (GEO), além de habilitar rastreamento full-stack de tráfego pago na Meta Ads (Pixel + API de Conversões CAPI com deduplicação, Feed XML de Catálogo Dinâmico e atribuição UTM/`fbclid` por pedido).
+
+## Tasks
+- [x] Task 1: Aplicar migração aditiva no Supabase (`20261130_seo_meta_attribution.sql`) adicionando `attribution` (JSONB) e `meta_purchase_sent_at` em `public.orders`, além de `public.marketing_settings` e `public.marketing_secrets` (isolado em `service_role`) → Verify: `supabase_mcp.apply_migration` retornou `{"success":true}`.
+- [x] Task 2: Centralizar resolução de domínio (`src/lib/site-seo.ts` com fallback `https://lojaevorah.vercel.app` pronto para domínio `.com.br` via `NEXT_PUBLIC_SITE_URL`), remover canonical raiz herdado indevidamente em `layout.tsx` e habilitar tags de verificação de domínio (Meta e Google Search Console) → Verify: `layout.tsx`, `page.tsx` e `monte-seu-kit/page.tsx` exportam canonicals individuais corretos.
+- [x] Task 3: Enriquecer JSON-LD para Google Merchant Rich Results (`OfferShippingDetails` frete grátis Brasil, `MerchantReturnPolicy` 7 dias CDC, `OnlineStore`, `CollectionPage`/`ItemList` nas categorias e `FAQPage` para SEO + GEO) + atualizar `sitemap.ts` e `robots.ts` (incluindo `/monte-seu-kit`, `/api/feeds/meta` e crawlers de IA/Meta) → Verify: Rotas públicas geram JSON-LD escapado com `serializeJsonLd`.
+- [x] Task 4: Criar seção editorial de Perguntas Frequentes (`src/components/seo/faq-section.tsx` + `FAQPage` schema) seguindo `DESIGN.md` (Obsidian `#0A0A0A`, Gold `#C9A452`, Hairline `#EAE8E3`, `0px-2px`, sem roxo) na Home e páginas de produto → Verify: Componente renderiza `<details>`/`<summary>` nativo indexável no HTML SSR.
+- [x] Task 5: Implementar Meta Pixel no navegador + captura automática de `utm_*`, `fbclid`, `_fbp` e `_fbc` (`src/lib/meta-attribution.ts`, `src/components/analytics/meta-pixel.tsx`) e liberar domínios oficiais da Meta na `Content-Security-Policy` (`next.config.ts`) → Verify: Eventos `PageView`, `ViewContent`, `AddToCart`, `InitiateCheckout`, `AddPaymentInfo` e `Purchase` enviam o mesmo `event_id` para Pixel e `/api/analytics/meta`.
+- [x] Task 6: Implementar Meta Conversions API (`src/lib/meta-capi-server.ts`, `/api/analytics/meta`) com hash SHA-256 normalizado (`em`, `ph`, `fn`, `ln`, `ct`, `st`, `zp`, `country`), disparo idempotente de `Purchase` (`meta_purchase_sent_at`) tanto no Cartão aprovado na hora quanto na confirmação assíncrona do PIX (Webhook Mercado Pago e reconciliação de status) → Verify: PIX pendente envia apenas `AddPaymentInfo` e dispara `Purchase` somente ao virar `PAID`.
+- [x] Task 7: Criar Feed XML automático do Gerenciador de Comércio da Meta (`/api/feeds/meta/route.ts` RSS 2.0 `g:*` sincronizado com Supabase) + painel `/admin/marketing` e badges de origem UTM/Meta Ads em `/admin/pedidos` → Verify: `/api/feeds/meta` retorna XML válido com preço, promoção, estoque, marca `EVORAH` e imagens absolutas.
+- [x] Task 8: Verificação estática de imports `@/`, tipagem estrita Supabase (sem union types em `.insert()`/`.update()`) e validação de segurança → Verify: 0 imports quebrados e consultores Supabase aprovados.
+
+## Done When
+- [x] Todas as páginas públicas possuem canonical próprio, Open Graph completo, Sitemap/Robots atualizados e Rich Snippets do Google Shopping + FAQ GEO.
+- [x] Meta Pixel + CAPI operam com deduplicação `event_id`, CSP liberada, Feed XML `/api/feeds/meta` ativo, painel `/admin/marketing` funcional e origem de campanha visível em cada pedido no `/admin/pedidos`.

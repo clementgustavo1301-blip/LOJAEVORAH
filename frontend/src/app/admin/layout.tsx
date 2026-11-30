@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Package, Store, Truck, Layers, LogOut, KeyRound, ExternalLink, X, Check } from 'lucide-react';
+import { Package, Store, Truck, Layers, Megaphone, LogOut, KeyRound, ExternalLink, X, Check } from 'lucide-react';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -183,6 +183,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               >
                 <Layers className="w-4 h-4" />
                 <span>Kits</span>
+              </Link>
+              <Link
+                href="/admin/marketing"
+                className={`px-3 py-1.5 rounded-sm transition-colors flex items-center gap-1.5 ${
+                  pathname?.startsWith('/admin/marketing')
+                    ? 'bg-white/20 text-white font-medium'
+                    : 'text-white/70 hover:text-white'
+                }`}
+              >
+                <Megaphone className="w-4 h-4" />
+                <span>Tráfego &amp; SEO</span>
               </Link>
             </nav>
           </div>

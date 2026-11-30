@@ -21,6 +21,7 @@ import { OrderPaymentStatus } from '@/types';
 
 export interface ConfirmedOrderItemSnapshot {
   id: string;
+  productId?: string;
   name: string;
   finish: string;
   size?: string;

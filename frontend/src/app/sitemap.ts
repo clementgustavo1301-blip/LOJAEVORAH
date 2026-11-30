@@ -1,25 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { fetchProducts } from '@/lib/api';
+import { CATEGORY_SEO_MAP, getSiteUrl } from '@/lib/site-seo';
 
 export const dynamic = 'force-dynamic';
-
-const CATEGORY_SLUGS = [
-  'correntes',
-  'aneis',
-  'pulseiras',
-  'pingentes',
-  'cordoes',
-  'brincos',
-];
-
-function getSiteUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://evorah.com.br';
-  try {
-    return new URL(raw).toString().replace(/\/$/, '');
-  } catch {
-    return 'https://evorah.com.br';
-  }
-}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
@@ -37,13 +20,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${siteUrl}/produtos`,
       lastModified: now,
       changeFrequency: 'daily',
+      priority: 0.95,
+    },
+    {
+      url: `${siteUrl}/monte-seu-kit`,
+      lastModified: now,
+      changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
       url: `${siteUrl}/garantia`,
       lastModified: now,
       changeFrequency: 'monthly',
-      priority: 0.6,
+      priority: 0.65,
     },
     {
       url: `${siteUrl}/trocas-e-devolucoes`,
@@ -59,11 +48,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  const categoryRoutes: MetadataRoute.Sitemap = CATEGORY_SLUGS.map((slug) => ({
+  const categoryRoutes: MetadataRoute.Sitemap = Object.keys(CATEGORY_SEO_MAP).map((slug) => ({
     url: `${siteUrl}/produtos?category=${slug}`,
     lastModified: now,
     changeFrequency: 'weekly',
-    priority: 0.8,
+    priority: 0.85,
   }));
 
   const productRoutes: MetadataRoute.Sitemap = products

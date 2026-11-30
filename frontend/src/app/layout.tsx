@@ -8,6 +8,14 @@ import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { MiniCartHost } from '@/components/cart/mini-cart-host';
 import { NavigationProgress } from '@/components/layout/navigation-progress';
+import { MetaPixel } from '@/components/analytics/meta-pixel';
+import { getPublicMarketingConfig } from '@/lib/marketing-config-server';
+import {
+  buildStoreGraphJsonLd,
+  getSiteUrl,
+  getSiteUrlObject,
+  serializeJsonLd,
+} from '@/lib/site-seo';
 
 const manrope = localFont({
   src: './fonts/manrope-latin.woff2',
@@ -23,102 +31,69 @@ const cormorant = localFont({
   display: 'swap',
 });
 
-function resolveMetadataBase(): URL {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'https://evorah.com.br';
-  try {
-    return new URL(raw);
-  } catch {
-    return new URL('https://evorah.com.br');
-  }
-}
+export async function generateMetadata(): Promise<Metadata> {
+  const marketing = await getPublicMarketingConfig();
 
-const SITE_URL = resolveMetadataBase().toString().replace(/\/$/, '');
-
-export const metadata: Metadata = {
-  metadataBase: resolveMetadataBase(),
-  title: {
-    default: 'EVORAH EXPERIENCE | Joias em Prata 925 & Aço Cirúrgico 316L',
-    template: '%s | EVORAH',
-  },
-  description:
-    'Joias contemporâneas em Prata 925 e Aço Cirúrgico 316L. Correntes, anéis, pulseiras e pingentes à prova d\'água com garantia vitalícia contra oxidação e frete grátis.',
-  keywords: [
-    'evorah',
-    'evorah experience',
-    'joias em aço inox 316l',
-    'prata 925',
-    'correntes masculinas',
-    'anéis de aço cirúrgico',
-    'joias minimalistas',
-  ],
-  alternates: {
-    canonical: '/',
-  },
-  openGraph: {
-    type: 'website',
-    locale: 'pt_BR',
-    siteName: 'EVORAH EXPERIENCE',
-    title: 'EVORAH EXPERIENCE | Joias em Prata 925 & Aço Cirúrgico 316L',
+  return {
+    metadataBase: getSiteUrlObject(),
+    applicationName: 'EVORAH EXPERIENCE',
+    title: {
+      default: 'EVORAH EXPERIENCE | Joias em Aço Cirúrgico 316L & Prata 925',
+      template: '%s | EVORAH',
+    },
     description:
-      'Joalheria contemporânea em Aço Cirúrgico 316L e Prata 925 à prova d\'água, hipoalergênica e com garantia vitalícia.',
-    url: '/',
-    images: [
-      {
-        url: '/images/editorial-hand.webp',
-        width: 1200,
-        height: 800,
-        alt: 'EVORAH Joalheria Contemporânea em Prata 925 e Aço Cirúrgico 316L',
-      },
+      'Joias contemporâneas em Prata 925 e Aço Cirúrgico 316L. Correntes, anéis, pulseiras e pingentes à prova d\'água com garantia vitalícia contra oxidação e frete grátis.',
+    keywords: [
+      'evorah',
+      'evorah experience',
+      'joias em aço cirúrgico 316l',
+      'joias em aço inox 316l',
+      'prata 925',
+      'correntes masculinas',
+      'pulseira masculina aço 316l',
+      'anéis de aço cirúrgico',
+      'joias à prova d\'água',
+      'joias hipoalergênicas',
     ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'EVORAH EXPERIENCE | Joias em Prata 925 & Aço Cirúrgico 316L',
-    description:
-      'Joias contemporâneas à prova d\'água e hipoalergênicas com garantia vitalícia contra oxidação.',
-    images: ['/images/editorial-hand.webp'],
-  },
-};
-
-const STORE_STRUCTURED_DATA = JSON.stringify({
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'Organization',
-      '@id': `${SITE_URL}/#organization`,
-      name: 'EVORAH EXPERIENCE',
-      url: SITE_URL,
-      logo: `${SITE_URL}/icon.svg`,
-      email: 'atendimento@evorah.com.br',
-      contactPoint: {
-        '@type': 'ContactPoint',
-        contactType: 'customer support',
-        email: 'atendimento@evorah.com.br',
-        availableLanguage: ['Portuguese'],
-        areaServed: 'BR',
-      },
+    openGraph: {
+      type: 'website',
+      locale: 'pt_BR',
+      siteName: 'EVORAH EXPERIENCE',
+      title: 'EVORAH EXPERIENCE | Joias em Aço Cirúrgico 316L & Prata 925',
+      description:
+        'Joalheria contemporânea em Aço Cirúrgico 316L e Prata 925 à prova d\'água, hipoalergênica e com garantia vitalícia.',
+      images: [
+        {
+          url: '/images/hero-campaign-1.jpg',
+          width: 1408,
+          height: 768,
+          alt: 'EVORAH Joalheria Contemporânea em Prata 925 e Aço Cirúrgico 316L',
+        },
+      ],
     },
-    {
-      '@type': 'WebSite',
-      '@id': `${SITE_URL}/#website`,
-      url: SITE_URL,
-      name: 'EVORAH EXPERIENCE',
-      inLanguage: 'pt-BR',
-      publisher: { '@id': `${SITE_URL}/#organization` },
-      potentialAction: {
-        '@type': 'SearchAction',
-        target: `${SITE_URL}/produtos?search={search_term_string}`,
-        'query-input': 'required name=search_term_string',
-      },
+    twitter: {
+      card: 'summary_large_image',
+      title: 'EVORAH EXPERIENCE | Joias em Aço Cirúrgico 316L & Prata 925',
+      description:
+        'Joias contemporâneas à prova d\'água e hipoalergênicas com garantia vitalícia contra oxidação.',
+      images: ['/images/hero-campaign-1.jpg'],
     },
-  ],
-}).replace(/</g, '\\u003c');
+    verification: marketing.googleSiteVerification
+      ? { google: marketing.googleSiteVerification }
+      : undefined,
+    other: marketing.metaDomainVerification
+      ? { 'facebook-domain-verification': marketing.metaDomainVerification }
+      : undefined,
+  };
+}
 
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const storeStructuredData = serializeJsonLd(buildStoreGraphJsonLd(getSiteUrl()));
+
   return (
     <html
       lang="pt-BR"
@@ -128,10 +103,11 @@ export default function RootLayout({
       <body className="bg-brand-background text-brand-text min-h-screen flex flex-col antialiased selection:bg-brand-gold selection:text-brand-text">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: STORE_STRUCTURED_DATA }}
+          dangerouslySetInnerHTML={{ __html: storeStructuredData }}
         />
         <AuthProvider>
           <CartProvider>
+            <MetaPixel />
             <NavigationProgress />
             <TopBar />
             <Header />

@@ -159,6 +159,22 @@ export interface AuthMeResponse {
   profile: CustomerProfile | null;
 }
 
+export interface OrderAttribution {
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  utmContent?: string;
+  utmTerm?: string;
+  fbclid?: string;
+  gclid?: string;
+  ttclid?: string;
+  fbp?: string;
+  fbc?: string;
+  landingPage?: string;
+  referrer?: string;
+  capturedAt?: string;
+}
+
 export interface Order {
   id: string;
   userId?: string | null;
@@ -181,6 +197,8 @@ export interface Order {
   installments?: number;
   createdAt: string;
   items?: OrderItem[];
+  attribution?: OrderAttribution | null;
+  metaPurchaseSentAt?: string | null;
   // Campos de Dropshipping
   fulfillmentStatus: FulfillmentStatus;
   supplierOrderId?: string;
@@ -216,4 +234,5 @@ export interface OrderCreatePayload {
   couponCode?: string;
   captchaToken?: string;
   website?: string;
+  attribution?: OrderAttribution;
 }
