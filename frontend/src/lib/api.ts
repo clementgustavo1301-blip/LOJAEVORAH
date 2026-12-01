@@ -125,6 +125,26 @@ export function mapProduct(row: any): Product {
   const supplierName = row.supplier_name || undefined;
   const supplierUrl = row.supplier_url || undefined;
 
+  const mappedReviews = Array.isArray(row.reviews)
+    ? row.reviews
+        .filter((r: any) => !r.status || r.status === 'approved')
+        .map((r: any) => ({
+          id: String(r.id),
+          productId: String(r.product_id || row.id),
+          authorName: String(r.author_name || 'Cliente EVORAH'),
+          rating: Math.max(1, Math.min(5, Number(r.rating || 5))),
+          comment: String(r.comment || ''),
+          verified: Boolean(r.verified),
+          status: (r.status || 'approved') as 'pending' | 'approved' | 'rejected',
+          source: (r.source || 'store') as 'store' | 'verified_order' | 'whatsapp' | 'instagram',
+          createdAt: String(r.created_at || new Date().toISOString()),
+        }))
+        .sort(
+          (a: { createdAt: string }, b: { createdAt: string }) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        )
+    : undefined;
+
   return {
     id: row.id,
     name: sanitizeCatalogText(row.name),
@@ -135,8 +155,9 @@ export function mapProduct(row: any): Product {
     material: row.material || 'Aço Cirúrgico 316L',
     price: Number(row.price),
     promotionalPrice: row.promotional_price !== null && row.promotional_price !== undefined ? Number(row.promotional_price) : null,
-    rating: Number(row.rating || 5.0),
+    rating: Number(row.rating || 0),
     reviewsCount: Number(row.reviews_count || 0),
+    ...(mappedReviews ? { reviews: mappedReviews } : {}),
     isNew: Boolean(row.is_new),
     isBestSeller: Boolean(row.is_best_seller),
     isFeatured: Boolean(row.is_featured),
@@ -1066,8 +1087,8 @@ export async function createProductFromImport(payload: {
     material: payload.material || 'Aço Cirúrgico 316L',
     price: payload.price,
     promotionalPrice: payload.promotionalPrice ?? null,
-    rating: 5.0,
-    reviewsCount: 12,
+    rating: 0,
+    reviewsCount: 0,
     isNew: payload.isNew ?? true,
     isBestSeller: payload.isBestSeller ?? true,
     isFeatured: payload.isFeatured ?? true,

@@ -118,11 +118,11 @@ export function ProductDetailClient({
     ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100)
     : null;
   const ratingValue =
-    Number.isFinite(product.rating) && product.rating > 0 ? product.rating : 5.0;
+    Number.isFinite(product.rating) && product.rating > 0 ? product.rating : 0;
   const reviewsCount =
     typeof product.reviewsCount === 'number' && product.reviewsCount > 0
       ? product.reviewsCount
-      : undefined;
+      : 0;
   const installmentValue = (currentPrice / 6).toFixed(2).replace('.', ',');
 
   const handleAddToCart = () => {
@@ -256,12 +256,26 @@ export function ProductDetailClient({
               <h1 className="text-xl sm:text-2xl lg:text-[26px] font-serif font-normal text-brand-text leading-snug">
                 {product.name}
               </h1>
-              <Rating
-                rating={ratingValue}
-                reviewsCount={reviewsCount}
-                size="md"
-                showReviewsLabel
-              />
+              {reviewsCount > 0 && ratingValue > 0 ? (
+                <a
+                  href="#avaliacoes"
+                  className="inline-flex items-center hover:opacity-80 transition-opacity w-fit"
+                >
+                  <Rating
+                    rating={ratingValue}
+                    reviewsCount={reviewsCount}
+                    size="md"
+                    showReviewsLabel
+                  />
+                </a>
+              ) : (
+                <a
+                  href="#avaliacoes"
+                  className="text-xs text-brand-textMuted hover:text-brand-text underline underline-offset-4 transition-colors w-fit"
+                >
+                  Seja o primeiro a avaliar esta peça
+                </a>
+              )}
             </div>
 
             {/* Grupo 2: Preço, Parcelamento e Valor do Frete */}

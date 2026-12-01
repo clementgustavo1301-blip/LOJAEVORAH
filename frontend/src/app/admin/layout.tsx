@@ -9,6 +9,8 @@ import {
   Truck,
   Layers,
   Megaphone,
+  Star,
+  MoreHorizontal,
   LogOut,
   KeyRound,
   ExternalLink,
@@ -31,6 +33,12 @@ const ADMIN_NAV_ITEMS = [
     icon: Truck,
   },
   {
+    href: '/admin/avaliacoes',
+    label: 'Avaliações',
+    shortLabel: 'Avaliações',
+    icon: Star,
+  },
+  {
     href: '/admin/fornecedores',
     label: 'Fornecedores',
     shortLabel: 'Fornec.',
@@ -50,6 +58,13 @@ const ADMIN_NAV_ITEMS = [
   },
 ] as const;
 
+const MOBILE_PRIMARY_TABS = [
+  ADMIN_NAV_ITEMS[0], // Produtos
+  ADMIN_NAV_ITEMS[1], // Pedidos
+  ADMIN_NAV_ITEMS[2], // Avaliações
+  ADMIN_NAV_ITEMS[5], // Tráfego
+] as const;
+
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -57,7 +72,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const [checkingAuth, setCheckingAuth] = useState(!isLoginPage);
   const [userEmail, setUserEmail] = useState<string | null>(null);
-  const [accountSheetOpen, setAccountSheetOpen] = useState(false);
+  const [moreSheetOpen, setMoreSheetOpen] = useState(false);
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [passwordStatus, setPasswordStatus] = useState<string | null>(null);
@@ -130,7 +145,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }, [isLoginPage, router]);
 
   const handleLogout = async () => {
-    setAccountSheetOpen(false);
+    setMoreSheetOpen(false);
     const { getSupabaseBrowserClient } = await import('@/lib/supabase/client');
     const supabase = getSupabaseBrowserClient();
     if (supabase) {
@@ -178,6 +193,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const activeNav =
     ADMIN_NAV_ITEMS.find((item) => pathname?.startsWith(item.href)) || ADMIN_NAV_ITEMS[0];
+  const isMoreActive = Boolean(
+    pathname?.startsWith('/admin/fornecedores') || pathname?.startsWith('/admin/kits')
+  );
 
   return (
     <div className="min-h-[100dvh] bg-brand-background flex flex-col overflow-x-clip">
@@ -185,7 +203,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <header className="sticky top-0 z-40 bg-[#0A0A0A] text-white border-b border-white/15 select-none">
         <div className="max-w-6xl mx-auto w-full h-14 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
           {/* Esquerda: Marca + Seção ativa (mobile) / Nav completa (desktop) */}
-          <div className="flex items-center gap-4 lg:gap-6 min-w-0">
+          <div className="flex items-center gap-3 lg:gap-5 min-w-0">
             <Link
               href="/admin/produtos"
               className="flex items-center gap-2 shrink-0"
@@ -193,7 +211,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <span className="font-serif text-base tracking-[0.18em] text-[#C9A452] font-medium">
                 EVORAH
               </span>
-              <span className="hidden md:inline-block text-[10px] uppercase tracking-[0.16em] text-white/50 border-l border-white/20 pl-2">
+              <span className="hidden lg:inline-block text-[10px] uppercase tracking-[0.16em] text-white/50 border-l border-white/20 pl-2">
                 Admin
               </span>
             </Link>
@@ -204,7 +222,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </span>
 
             {/* Navegação Desktop (md+) */}
-            <nav className="hidden md:flex items-center gap-1 text-xs" aria-label="Navegação administrativa">
+            <nav
+              className="hidden md:flex items-center gap-0.5 lg:gap-1 text-xs"
+              aria-label="Navegação administrativa"
+            >
               {ADMIN_NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const active = Boolean(pathname?.startsWith(item.href));
@@ -212,7 +233,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`px-3 py-1.5 rounded-sm transition-colors flex items-center gap-1.5 whitespace-nowrap ${
+                    className={`px-2.5 py-1.5 rounded-sm transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                       active
                         ? 'bg-white/15 text-[#C9A452] font-semibold'
                         : 'text-white/75 hover:text-white hover:bg-white/5'
@@ -226,13 +247,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </nav>
           </div>
 
-          {/* Direita Desktop: E-mail, Senha, Loja, Sair */}
-          <div className="hidden md:flex items-center gap-2.5 text-xs shrink-0">
-            {userEmail && (
-              <span className="hidden lg:inline-block text-white/55 max-w-[180px] truncate">
-                {userEmail}
-              </span>
-            )}
+          {/* Direita Desktop: Senha, Loja, Sair */}
+          <div className="hidden md:flex items-center gap-2 text-xs shrink-0">
             <button
               type="button"
               onClick={() => setPasswordModalOpen(true)}
@@ -240,7 +256,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               title="Alterar senha"
             >
               <KeyRound className="w-3.5 h-3.5" />
-              <span>Senha</span>
+              <span className="hidden xl:inline">Senha</span>
             </button>
             <Link
               href="/"
@@ -248,7 +264,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               title="Ver loja"
             >
               <ExternalLink className="w-3.5 h-3.5" />
-              <span>Loja</span>
+              <span className="hidden lg:inline">Loja</span>
             </Link>
             <button
               type="button"
@@ -273,8 +289,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </Link>
             <button
               type="button"
-              onClick={() => setAccountSheetOpen(true)}
-              aria-label="Opções da conta administradora"
+              onClick={() => setMoreSheetOpen(true)}
+              aria-label="Mais opções e conta administradora"
               className="w-9 h-9 bg-white/10 active:bg-white/20 text-white flex items-center justify-center transition-colors"
             >
               <UserCog className="w-4 h-4" />
@@ -292,7 +308,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0A0A0A] border-t border-white/15 pb-[env(safe-area-inset-bottom)] select-none"
       >
         <div className="grid grid-cols-5 h-16">
-          {ADMIN_NAV_ITEMS.map((item) => {
+          {MOBILE_PRIMARY_TABS.map((item) => {
             const Icon = item.icon;
             const active = Boolean(pathname?.startsWith(item.href));
             return (
@@ -315,51 +331,101 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </Link>
             );
           })}
+
+          <button
+            type="button"
+            onClick={() => setMoreSheetOpen(true)}
+            className={`relative flex flex-col items-center justify-center gap-1 px-1 transition-colors ${
+              isMoreActive || moreSheetOpen
+                ? 'text-[#C9A452]'
+                : 'text-white/65 active:text-white'
+            }`}
+          >
+            {isMoreActive && (
+              <span className="absolute top-0 inset-x-3 h-[2px] bg-[#C9A452]" />
+            )}
+            <MoreHorizontal className="w-[18px] h-[18px] shrink-0 stroke-[1.75]" />
+            <span className="text-[10px] font-medium leading-none tracking-wide">
+              Mais
+            </span>
+          </button>
         </div>
       </nav>
 
-      {/* Bottom Sheet de Conta Admin (Mobile) */}
+      {/* Bottom Sheet "Mais" & Conta Admin (Mobile) */}
       <AdminModal
-        open={accountSheetOpen}
-        onClose={() => setAccountSheetOpen(false)}
-        title="Conta Administrativa"
+        open={moreSheetOpen}
+        onClose={() => setMoreSheetOpen(false)}
+        title="Menu & Conta Admin"
         subtitle={userEmail || 'Administrador EVORAH'}
         maxWidthClass="sm:max-w-sm"
       >
         <div className="space-y-2.5">
-          <button
-            type="button"
-            onClick={() => {
-              setAccountSheetOpen(false);
-              setPasswordModalOpen(true);
-            }}
-            className="w-full h-12 px-4 bg-brand-background border border-brand-border active:border-brand-text text-sm font-medium text-brand-text flex items-center justify-between transition-colors"
-          >
-            <span className="flex items-center gap-2.5">
-              <KeyRound className="w-4 h-4 text-brand-gold" />
-              <span>Alterar senha de acesso</span>
-            </span>
-          </button>
-
           <Link
-            href="/"
-            onClick={() => setAccountSheetOpen(false)}
-            className="w-full h-12 px-4 bg-brand-background border border-brand-border active:border-brand-text text-sm font-medium text-brand-text flex items-center justify-between transition-colors"
+            href="/admin/fornecedores"
+            onClick={() => setMoreSheetOpen(false)}
+            className={`w-full h-12 px-4 border text-sm font-medium flex items-center justify-between transition-colors ${
+              pathname?.startsWith('/admin/fornecedores')
+                ? 'bg-[#0A0A0A] border-[#0A0A0A] text-[#C9A452]'
+                : 'bg-brand-background border-brand-border text-brand-text active:border-brand-text'
+            }`}
           >
             <span className="flex items-center gap-2.5">
-              <ExternalLink className="w-4 h-4 text-brand-gold" />
-              <span>Visualizar loja pública</span>
+              <Store className="w-4 h-4 text-brand-gold" />
+              <span>Fornecedores &amp; Parceiros</span>
             </span>
           </Link>
 
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="w-full h-12 px-4 bg-red-50 border border-red-200 active:bg-red-100 text-sm font-semibold text-red-700 flex items-center justify-center gap-2 transition-colors mt-3"
+          <Link
+            href="/admin/kits"
+            onClick={() => setMoreSheetOpen(false)}
+            className={`w-full h-12 px-4 border text-sm font-medium flex items-center justify-between transition-colors ${
+              pathname?.startsWith('/admin/kits')
+                ? 'bg-[#0A0A0A] border-[#0A0A0A] text-[#C9A452]'
+                : 'bg-brand-background border-brand-border text-brand-text active:border-brand-text'
+            }`}
           >
-            <LogOut className="w-4 h-4" />
-            <span>Sair do painel</span>
-          </button>
+            <span className="flex items-center gap-2.5">
+              <Layers className="w-4 h-4 text-brand-gold" />
+              <span>Configurar Monte seu Kit</span>
+            </span>
+          </Link>
+
+          <div className="pt-2 mt-2 border-t border-brand-border space-y-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                setMoreSheetOpen(false);
+                setPasswordModalOpen(true);
+              }}
+              className="w-full h-12 px-4 bg-white border border-brand-border active:border-brand-text text-sm font-medium text-brand-text flex items-center justify-between transition-colors"
+            >
+              <span className="flex items-center gap-2.5">
+                <KeyRound className="w-4 h-4 text-brand-gold" />
+                <span>Alterar senha de acesso</span>
+              </span>
+            </button>
+
+            <Link
+              href="/"
+              onClick={() => setMoreSheetOpen(false)}
+              className="w-full h-12 px-4 bg-white border border-brand-border active:border-brand-text text-sm font-medium text-brand-text flex items-center justify-between transition-colors"
+            >
+              <span className="flex items-center gap-2.5">
+                <ExternalLink className="w-4 h-4 text-brand-gold" />
+                <span>Visualizar loja pública</span>
+              </span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="w-full h-12 px-4 bg-red-50 border border-red-200 active:bg-red-100 text-sm font-semibold text-red-700 flex items-center justify-center gap-2 transition-colors"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Sair do painel</span>
+            </button>
+          </div>
         </div>
       </AdminModal>
 

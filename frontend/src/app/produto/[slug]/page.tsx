@@ -2,6 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { fetchProductBySlug, fetchProducts } from '@/lib/api';
 import { ProductDetailClient } from '@/components/product/product-detail-client';
+import { ProductReviewsSection } from '@/components/product/product-reviews-section';
 import { FaqSection } from '@/components/seo/faq-section';
 import {
   buildProductGraphJsonLd,
@@ -113,8 +114,15 @@ export default async function ProductDetailPage({
         slug={slug}
       />
       {product && (
-        <div className="w-full bg-brand-background px-4 sm:px-8 lg:px-12 pb-16">
+        <div className="w-full bg-brand-background px-4 sm:px-8 lg:px-12 pb-16 space-y-8">
           <div className="max-w-[1300px] mx-auto">
+            <ProductReviewsSection
+              productSlug={product.slug}
+              productName={product.name}
+              initialReviews={product.reviews || []}
+              initialAverage={product.rating}
+              initialCount={product.reviewsCount}
+            />
             <FaqSection
               compact
               eyebrow="Dúvidas sobre esta peça"

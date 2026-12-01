@@ -33,11 +33,11 @@ export const ProductCard = memo(function ProductCard({
     : null;
 
   const ratingValue =
-    Number.isFinite(product.rating) && product.rating > 0 ? product.rating : 5.0;
+    Number.isFinite(product.rating) && product.rating > 0 ? product.rating : 0;
   const reviewsCount =
     typeof product.reviewsCount === 'number' && product.reviewsCount > 0
       ? product.reviewsCount
-      : undefined;
+      : 0;
 
   const installments = 6;
   const installmentValue = (currentPrice / installments)
@@ -158,11 +158,17 @@ export const ProductCard = memo(function ProductCard({
             </h3>
           </Link>
 
-          <Rating
-            rating={ratingValue}
-            reviewsCount={reviewsCount}
-            size="sm"
-          />
+          {reviewsCount > 0 && ratingValue > 0 ? (
+            <Rating
+              rating={ratingValue}
+              reviewsCount={reviewsCount}
+              size="sm"
+            />
+          ) : (
+            <span className="text-[11px] text-brand-textMuted">
+              À prova d&apos;água • Garantia vitalícia
+            </span>
+          )}
         </div>
 
         {/* Grupo 2: Preço, Parcelamento e Frete */}

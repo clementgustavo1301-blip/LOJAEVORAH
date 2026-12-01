@@ -35,6 +35,23 @@ export interface Category {
   };
 }
 
+export type ReviewStatus = 'pending' | 'approved' | 'rejected';
+export type ReviewSource = 'store' | 'verified_order' | 'whatsapp' | 'instagram';
+
+export interface ProductReview {
+  id: string;
+  productId: string;
+  productName?: string;
+  productSlug?: string;
+  authorName: string;
+  rating: number;
+  comment: string;
+  verified: boolean;
+  status: ReviewStatus;
+  source: ReviewSource;
+  createdAt: string;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -47,6 +64,7 @@ export interface Product {
   promotionalPrice?: number | null;
   rating: number;
   reviewsCount: number;
+  reviews?: ProductReview[];
   isNew: boolean;
   isBestSeller: boolean;
   isFeatured: boolean;

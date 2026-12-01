@@ -23,8 +23,8 @@ CREATE TABLE IF NOT EXISTS public.products (
   material TEXT NOT NULL DEFAULT 'Aço Cirúrgico 316L',
   price NUMERIC(10, 2) NOT NULL,
   promotional_price NUMERIC(10, 2),
-  rating NUMERIC(3, 2) NOT NULL DEFAULT 5.0,
-  reviews_count INTEGER NOT NULL DEFAULT 1,
+  rating NUMERIC(3, 2) NOT NULL DEFAULT 0.00,
+  reviews_count INTEGER NOT NULL DEFAULT 0,
   is_new BOOLEAN NOT NULL DEFAULT TRUE,
   is_best_seller BOOLEAN NOT NULL DEFAULT FALSE,
   is_featured BOOLEAN NOT NULL DEFAULT TRUE,
@@ -43,10 +43,13 @@ CREATE TABLE IF NOT EXISTS public.products (
 CREATE TABLE IF NOT EXISTS public.reviews (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   product_id TEXT NOT NULL REFERENCES public.products(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   author_name TEXT NOT NULL,
   rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
   comment TEXT,
   verified BOOLEAN NOT NULL DEFAULT TRUE,
+  status TEXT NOT NULL DEFAULT 'approved' CHECK (status IN ('pending', 'approved', 'rejected')),
+  source TEXT NOT NULL DEFAULT 'store',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

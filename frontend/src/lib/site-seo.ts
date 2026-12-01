@@ -341,15 +341,34 @@ export function buildProductGraphJsonLd(product: Product, siteUrl = getSiteUrl()
             merchantReturnLink: `${siteUrl}/trocas-e-devolucoes`,
           },
         },
-        ...(product.reviewsCount > 0
+        ...(product.reviewsCount > 0 && product.rating > 0
           ? {
               aggregateRating: {
                 '@type': 'AggregateRating',
-                ratingValue: Number(product.rating || 5).toFixed(1),
+                ratingValue: Number(product.rating).toFixed(1),
                 reviewCount: product.reviewsCount,
                 bestRating: '5',
                 worstRating: '1',
               },
+            }
+          : {}),
+        ...(product.reviews && product.reviews.length > 0
+          ? {
+              review: product.reviews.slice(0, 10).map((rev) => ({
+                '@type': 'Review',
+                author: {
+                  '@type': 'Person',
+                  name: rev.authorName,
+                },
+                datePublished: rev.createdAt.split('T')[0],
+                reviewBody: rev.comment,
+                reviewRating: {
+                  '@type': 'Rating',
+                  ratingValue: rev.rating,
+                  bestRating: '5',
+                  worstRating: '1',
+                },
+              })),
             }
           : {}),
       },
