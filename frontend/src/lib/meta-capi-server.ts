@@ -296,34 +296,51 @@ export async function dispatchOrderPaidMetaCapi(params: {
       )
       .maybeSingle();
 
-    if (!claimed) {
+    const claimedRow = claimed as {
+      id: string;
+      user_id?: string | null;
+      customer_name?: string | null;
+      customer_email?: string | null;
+      customer_phone?: string | null;
+      shipping_address?: unknown;
+      total?: number | string | null;
+      attribution?: unknown;
+      items?: Array<{
+        product_id?: string | null;
+        product_name?: string | null;
+        unit_price?: number | string | null;
+        quantity?: number | string | null;
+      }> | null;
+    } | null;
+
+    if (!claimedRow) {
       // Já enviado anteriormente ou pedido inexistente no banco
       return;
     }
 
-    claimedOrderRowId = claimed.id;
-    userId = userId || claimed.user_id || null;
-    customerName = customerName || claimed.customer_name || '';
-    customerEmail = customerEmail || claimed.customer_email || '';
-    customerPhone = customerPhone || claimed.customer_phone || '';
-    total = Number(claimed.total || total || 0);
+    claimedOrderRowId = claimedRow.id;
+    userId = userId || claimedRow.user_id || null;
+    customerName = customerName || claimedRow.customer_name || '';
+    customerEmail = customerEmail || claimedRow.customer_email || '';
+    customerPhone = customerPhone || claimedRow.customer_phone || '';
+    total = Number(claimedRow.total || total || 0);
 
-    if (!shippingAddress && claimed.shipping_address) {
+    if (!shippingAddress && claimedRow.shipping_address) {
       shippingAddress =
-        typeof claimed.shipping_address === 'string'
-          ? JSON.parse(claimed.shipping_address)
-          : (claimed.shipping_address as Partial<ShippingAddress>);
+        typeof claimedRow.shipping_address === 'string'
+          ? JSON.parse(claimedRow.shipping_address)
+          : (claimedRow.shipping_address as Partial<ShippingAddress>);
     }
 
-    if (!attribution && claimed.attribution && typeof claimed.attribution === 'object') {
-      attribution = claimed.attribution as OrderAttribution & {
+    if (!attribution && claimedRow.attribution && typeof claimedRow.attribution === 'object') {
+      attribution = claimedRow.attribution as OrderAttribution & {
         clientIp?: string;
         userAgent?: string;
       };
     }
 
-    if (items.length === 0 && Array.isArray(claimed.items)) {
-      items = claimed.items.map((it: Record<string, unknown>) => ({
+    if (items.length === 0 && Array.isArray(claimedRow.items)) {
+      items = claimedRow.items.map((it) => ({
         productId: String(it.product_id || ''),
         productName: String(it.product_name || 'Joia EVORAH'),
         unitPrice: Number(it.unit_price || 0),

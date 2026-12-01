@@ -141,8 +141,8 @@ export async function PUT(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const { user, error } = await getAuthorizedAdminDb();
-  if (error || !user) return error!;
+  const { db, user, error } = await getAuthorizedAdminDb();
+  if (error || !db) return error!;
 
   const body = await req.json().catch(() => ({}));
   const overrideCode =
@@ -157,8 +157,8 @@ export async function POST(req: Request) {
     clientIp: getClientIp(req),
     userAgent: req.headers.get('user-agent'),
     userData: {
-      email: user.email,
-      externalId: user.id,
+      email: user?.email || 'admin@evorah.com.br',
+      externalId: user?.id || 'admin-test',
     },
     testEventCodeOverride: overrideCode,
   });

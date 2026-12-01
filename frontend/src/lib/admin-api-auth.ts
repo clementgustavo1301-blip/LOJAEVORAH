@@ -15,6 +15,7 @@ export async function getAuthorizedAdminDb() {
 
   const serverClient = await createSupabaseServerClient();
   const adminClient = createSupabaseAdminClient();
+  let authorizedUser: { id: string; email?: string } | null = null;
   const allowLocalBypass =
     process.env.NODE_ENV === 'development' &&
     process.env.ALLOW_LOCAL_ADMIN_BYPASS === 'true';
@@ -35,6 +36,11 @@ export async function getAuthorizedAdminDb() {
         ),
       };
     }
+
+    authorizedUser = {
+      id: data.user.id,
+      email: data.user.email,
+    };
 
     let profileRole: string | null = null;
     const roleLookupDb = adminClient || serverClient;
@@ -69,5 +75,5 @@ export async function getAuthorizedAdminDb() {
     };
   }
 
-  return { db };
+  return { db, user: authorizedUser };
 }

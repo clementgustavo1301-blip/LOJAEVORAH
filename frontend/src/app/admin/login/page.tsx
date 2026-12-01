@@ -84,8 +84,8 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-brand-background flex flex-col justify-center items-center px-4 py-12">
-      <div className="w-full max-w-sm bg-white border border-brand-border rounded p-7">
+    <div className="min-h-[100dvh] bg-brand-background flex flex-col justify-center items-center px-4 py-8 sm:py-12">
+      <div className="w-full max-w-sm bg-white border border-brand-border rounded p-5 sm:p-7">
         <div className="flex flex-col items-center text-center mb-6">
           <Logo variant="vertical" color="black" className="mb-4" />
           <h1 className="text-base font-semibold text-brand-text">
@@ -111,10 +111,11 @@ export default function AdminLoginPage() {
             <input
               type="email"
               required
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@email.com"
-              className="w-full h-10 px-3 rounded-sm border border-brand-border bg-white text-xs text-brand-text focus:border-brand-text outline-none"
+              className="w-full h-11 sm:h-10 px-3 rounded-sm border border-brand-border bg-white text-base sm:text-xs text-brand-text focus:border-brand-text outline-none"
             />
           </div>
 
@@ -126,15 +127,16 @@ export default function AdminLoginPage() {
               <input
                 type={showPassword ? 'text' : 'password'}
                 required
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Sua senha"
-                className="w-full h-10 px-3 pr-9 rounded-sm border border-brand-border bg-white text-xs text-brand-text focus:border-brand-text outline-none"
+                className="w-full h-11 sm:h-10 px-3 pr-11 rounded-sm border border-brand-border bg-white text-base sm:text-xs text-brand-text focus:border-brand-text outline-none"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-brand-textMuted hover:text-brand-text"
+                className="absolute right-0 top-0 h-11 sm:h-10 w-11 sm:w-10 flex items-center justify-center text-brand-textMuted hover:text-brand-text"
                 aria-label={showPassword ? 'Ocultar senha' : 'Exibir senha'}
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -147,7 +149,7 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-10 rounded-sm bg-brand-text text-white hover:bg-brand-accent disabled:opacity-60 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors mt-2"
+            className="w-full h-11 sm:h-10 rounded-sm bg-brand-text text-white hover:bg-brand-accent disabled:opacity-60 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors mt-2"
           >
             <span>{loading ? 'Entrando...' : 'Entrar'}</span>
             {!loading && <ArrowRight className="w-3.5 h-3.5" />}
@@ -155,7 +157,7 @@ export default function AdminLoginPage() {
         </form>
 
         <div className="mt-6 pt-4 border-t border-brand-border text-center text-xs text-brand-textMuted">
-          <Link href="/" className="hover:text-brand-text underline">
+          <Link href="/" className="hover:text-brand-text underline py-1 inline-block">
             Voltar para a loja
           </Link>
         </div>

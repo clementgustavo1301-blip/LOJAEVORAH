@@ -25,7 +25,6 @@ import {
   Edit3,
   Search,
   Check,
-  X,
   RefreshCw,
   Plus,
   Link2,
@@ -33,6 +32,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
+import { AdminModal } from '@/components/admin/admin-modal';
 
 function parseCurrencyInput(raw: string, fallback: number): number {
   const cleaned = raw.replace(/[^\d.,]/g, '').trim();
@@ -103,7 +103,7 @@ function ProductPlacementFields({
                 key={cat.id}
                 type="button"
                 onClick={() => onCategoryChange(cat.id)}
-                className={`px-2.5 h-8 rounded-sm border text-[11px] font-medium transition-colors flex items-center gap-1 ${
+                className={`px-3 h-9 sm:h-8 rounded-sm border text-xs sm:text-[11px] font-medium transition-colors flex items-center gap-1 ${
                   active
                     ? 'bg-brand-text text-white border-brand-text'
                     : 'bg-white text-brand-textMuted border-brand-border hover:border-brand-text hover:text-brand-text'
@@ -194,7 +194,7 @@ function SupplierBindingFields({
         <select
           value={selectedSupplierId}
           onChange={(e) => onPickSupplier(e.target.value)}
-          className="w-full h-9 bg-white border border-brand-border rounded-sm px-2.5 text-xs text-brand-text focus:border-brand-text outline-none"
+          className="w-full h-11 sm:h-9 bg-white border border-brand-border rounded-sm px-2.5 text-base sm:text-xs text-brand-text focus:border-brand-text outline-none"
         >
           <option value="">Escolher fornecedor cadastrado (opcional)</option>
           {suppliers.map((sup) => (
@@ -215,7 +215,7 @@ function SupplierBindingFields({
             value={supplierName}
             onChange={(e) => onSupplierNameChange(e.target.value)}
             placeholder="Ex: Atacado Inox SP, Mercado Livre..."
-            className="w-full h-9 bg-white border border-brand-border rounded-sm px-2.5 text-xs text-brand-text focus:border-brand-text outline-none"
+            className="w-full h-11 sm:h-9 bg-white border border-brand-border rounded-sm px-2.5 text-base sm:text-xs text-brand-text focus:border-brand-text outline-none"
           />
         </div>
         <div>
@@ -227,7 +227,7 @@ function SupplierBindingFields({
             value={deliveryDays}
             onChange={(e) => onDeliveryDaysChange(e.target.value)}
             placeholder="Ex: 3 a 7 dias úteis"
-            className="w-full h-9 bg-white border border-brand-border rounded-sm px-2.5 text-xs text-brand-text focus:border-brand-text outline-none"
+            className="w-full h-11 sm:h-9 bg-white border border-brand-border rounded-sm px-2.5 text-base sm:text-xs text-brand-text focus:border-brand-text outline-none"
           />
         </div>
       </div>
@@ -692,10 +692,10 @@ export default function AdminProdutosPage() {
   const importMarginPercent = parsedSale > 0 ? ((importProfit / parsedSale) * 100).toFixed(0) : '0';
 
   return (
-    <div className="w-full bg-brand-background min-h-screen py-8 px-4 sm:px-6 lg:px-8 text-brand-text">
-      <div className="max-w-6xl mx-auto space-y-6">
+    <div className="w-full bg-brand-background py-5 sm:py-8 px-4 sm:px-6 lg:px-8 text-brand-text">
+      <div className="max-w-6xl mx-auto space-y-5 sm:space-y-6">
         {/* Cabeçalho */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-brand-border">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4 pb-4 sm:pb-5 border-b border-brand-border">
           <div>
             <h1 className="font-serif text-2xl sm:text-3xl font-medium text-brand-text tracking-tight">
               Gerenciar Produtos
@@ -705,28 +705,28 @@ export default function AdminProdutosPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => void loadProducts(true)}
-              className="h-9 px-3 rounded-sm border border-brand-border bg-white hover:bg-brand-elevated text-xs font-semibold text-brand-text flex items-center gap-1.5 transition-colors"
+              className="h-10 sm:h-9 px-3 rounded-sm border border-brand-border bg-white hover:bg-brand-elevated text-xs font-semibold text-brand-text flex items-center justify-center gap-1.5 transition-colors"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
+              <RefreshCw className="w-3.5 h-3.5 shrink-0" />
               <span>Atualizar</span>
             </button>
             <button
               type="button"
               onClick={() => setIsImportModalOpen(true)}
-              className="h-9 px-4 rounded-sm bg-brand-text text-white hover:bg-brand-accent text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors"
+              className="h-10 sm:h-9 px-4 rounded-sm bg-brand-text text-white hover:bg-brand-accent text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-colors"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 shrink-0" />
               <span>Novo produto</span>
             </button>
           </div>
         </div>
 
         {/* Barra de Importação por Link */}
-        <div className="bg-white rounded border border-brand-border p-5">
+        <div className="bg-white rounded border border-brand-border p-3.5 sm:p-5">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -738,7 +738,7 @@ export default function AdminProdutosPage() {
             }}
             className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
           >
-            <div className="relative flex-1">
+            <div className="relative flex-1 min-w-0">
               <Link2 className="w-4 h-4 text-brand-textMuted absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
@@ -752,13 +752,13 @@ export default function AdminProdutosPage() {
                     void handleExtractFromUrl(pasted);
                   }
                 }}
-                placeholder="Cole o link do produto (Mercado Livre, AliExpress, Shopee, TikTok, atacado ou site próprio)..."
-                className="w-full h-10 pl-9 pr-3 rounded-sm bg-brand-background border border-brand-border text-xs text-brand-text placeholder:text-brand-textMuted focus:border-brand-text outline-none"
+                placeholder="Cole o link do produto (ML, Shopee, AliExpress, TikTok...)"
+                className="w-full h-11 sm:h-10 pl-9 pr-3 rounded-sm bg-brand-background border border-brand-border text-base sm:text-xs text-brand-text placeholder:text-brand-textMuted focus:border-brand-text outline-none"
               />
             </div>
             <button
               type="submit"
-              className="h-10 px-5 rounded-sm bg-brand-text hover:bg-brand-accent text-white text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 shrink-0 transition-colors"
+              className="h-11 sm:h-10 px-5 rounded-sm bg-brand-text hover:bg-brand-accent text-white text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 shrink-0 transition-colors"
             >
               <Plus className="w-4 h-4" />
               <span>Cadastrar via link</span>
@@ -767,32 +767,38 @@ export default function AdminProdutosPage() {
         </div>
 
         {/* Métricas */}
-        <div className="grid grid-cols-3 gap-4">
-          <div className="bg-white rounded border border-brand-border p-4">
-            <span className="text-xs text-brand-textMuted block">Total de produtos</span>
-            <span className="text-2xl font-semibold text-brand-text font-mono mt-1 block tabular-nums">
+        <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+          <div className="bg-white rounded border border-brand-border p-3 sm:p-4">
+            <span className="text-[11px] sm:text-xs text-brand-textMuted block truncate">
+              Produtos
+            </span>
+            <span className="text-xl sm:text-2xl font-semibold text-brand-text font-mono mt-0.5 sm:mt-1 block tabular-nums">
               {totalProducts}
             </span>
           </div>
 
-          <div className="bg-white rounded border border-brand-border p-4">
-            <span className="text-xs text-brand-textMuted block">Marketplaces</span>
-            <span className="text-2xl font-semibold text-brand-text font-mono mt-1 block tabular-nums">
+          <div className="bg-white rounded border border-brand-border p-3 sm:p-4">
+            <span className="text-[11px] sm:text-xs text-brand-textMuted block truncate">
+              Marketplaces
+            </span>
+            <span className="text-xl sm:text-2xl font-semibold text-brand-text font-mono mt-0.5 sm:mt-1 block tabular-nums">
               {marketplaceCount}
             </span>
           </div>
 
-          <div className="bg-white rounded border border-brand-border p-4">
-            <span className="text-xs text-brand-textMuted block">Diretos / Outros</span>
-            <span className="text-2xl font-semibold text-brand-text font-mono mt-1 block tabular-nums">
+          <div className="bg-white rounded border border-brand-border p-3 sm:p-4">
+            <span className="text-[11px] sm:text-xs text-brand-textMuted block truncate">
+              Diretos
+            </span>
+            <span className="text-xl sm:text-2xl font-semibold text-brand-text font-mono mt-0.5 sm:mt-1 block tabular-nums">
               {directCount}
             </span>
           </div>
         </div>
 
         {/* Filtros e Busca */}
-        <div className="bg-white rounded border border-brand-border p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5">
+        <div className="bg-white rounded border border-brand-border p-3.5 sm:p-4 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3">
+          <div className="flex overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-1.5 -mx-0.5 px-0.5">
             {[
               { label: `Todos (${totalProducts})`, value: 'ALL' as const },
               { label: `Diretos (${platformCount('DIRECT')})`, value: 'DIRECT' as const },
@@ -807,7 +813,7 @@ export default function AdminProdutosPage() {
                 key={tab.value}
                 type="button"
                 onClick={() => setPlatformFilter(tab.value)}
-                className={`px-3 py-1.5 rounded-sm text-xs transition-colors ${platformFilter === tab.value
+                className={`shrink-0 whitespace-nowrap h-9 sm:h-8 px-3 rounded-sm text-xs transition-colors ${platformFilter === tab.value
                   ? 'bg-brand-text text-white font-medium'
                   : 'bg-brand-background text-brand-text hover:bg-brand-elevated'
                   }`}
@@ -823,7 +829,7 @@ export default function AdminProdutosPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar por nome ou link..."
-              className="w-full h-9 pl-8 pr-3 bg-brand-background border border-brand-border rounded-sm text-xs text-brand-text placeholder:text-brand-textMuted focus:border-brand-text outline-none"
+              className="w-full h-10 sm:h-9 pl-8 pr-3 bg-brand-background border border-brand-border rounded-sm text-base sm:text-xs text-brand-text placeholder:text-brand-textMuted focus:border-brand-text outline-none"
             />
             <Search className="w-3.5 h-3.5 text-brand-textMuted absolute left-2.5 top-1/2 -translate-y-1/2" />
           </div>
@@ -844,8 +850,8 @@ export default function AdminProdutosPage() {
                 const marginPercent = sell > 0 ? ((profit / sell) * 100).toFixed(0) : '0';
 
                 return (
-                  <div key={p.id} className="p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-brand-background/40 transition-colors">
-                    <div className="flex items-center gap-3.5 min-w-0">
+                  <div key={p.id} className="p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5 sm:gap-4 hover:bg-brand-background/40 transition-colors">
+                    <div className="flex items-start sm:items-center gap-3 min-w-0 w-full sm:w-auto flex-1">
                       <div className="relative w-14 h-16 rounded-sm bg-brand-background border border-brand-border overflow-hidden shrink-0">
                         {p.images?.[0] ? (
                           <img
@@ -861,13 +867,13 @@ export default function AdminProdutosPage() {
                         )}
                       </div>
 
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <Link href={`/produto/${p.slug}`} target="_blank" className="hover:underline">
-                          <h3 className="text-sm font-medium text-brand-text truncate">
+                          <h3 className="text-sm font-medium text-brand-text line-clamp-2 sm:truncate leading-snug">
                             {p.name}
                           </h3>
                         </Link>
-                        <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-brand-textMuted">
+                        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-1 text-xs text-brand-textMuted">
                           <span>
                             {categories.find((c) => c.id === p.categoryId)?.name ||
                               p.category?.name ||
@@ -886,16 +892,16 @@ export default function AdminProdutosPage() {
                           {p.supplierName && (
                             <>
                               <span>•</span>
-                              <span>{p.supplierName}</span>
+                              <span className="truncate max-w-[160px]">{p.supplierName}</span>
                             </>
                           )}
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-6 shrink-0 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-0 border-brand-border pt-3 sm:pt-0">
+                    <div className="flex items-center gap-4 sm:gap-6 shrink-0 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-0 border-brand-border pt-3 sm:pt-0">
                       <div className="text-left sm:text-right text-xs tabular-nums">
-                        <span className="text-brand-text font-semibold block">
+                        <span className="text-brand-text font-semibold text-sm sm:text-xs block">
                           R$ {sell.toFixed(2).replace('.', ',')}
                         </span>
                         <span className="text-emerald-700 block">
@@ -907,7 +913,7 @@ export default function AdminProdutosPage() {
                         <button
                           type="button"
                           onClick={() => openEditModal(p)}
-                          className="h-8 px-3 rounded-sm border border-brand-border hover:border-brand-text text-xs text-brand-text font-medium flex items-center gap-1.5 transition-colors"
+                          className="h-10 sm:h-8 px-3.5 sm:px-3 rounded-sm border border-brand-border hover:border-brand-text text-xs text-brand-text font-medium flex items-center gap-1.5 transition-colors"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                           <span>Editar</span>
@@ -915,7 +921,7 @@ export default function AdminProdutosPage() {
                         <button
                           type="button"
                           onClick={() => handleDeleteProduct(p)}
-                          className="h-8 px-2.5 rounded-sm border border-red-200 hover:border-red-500 hover:bg-red-50 text-red-600 text-xs font-medium flex items-center gap-1 transition-colors"
+                          className="h-10 w-10 sm:h-8 sm:w-auto sm:px-2.5 rounded-sm border border-red-200 hover:border-red-500 hover:bg-red-50 text-red-600 text-xs font-medium flex items-center justify-center gap-1 transition-colors"
                           title="Excluir"
                           aria-label="Excluir produto"
                         >
@@ -932,464 +938,457 @@ export default function AdminProdutosPage() {
       </div>
 
       {/* Modal 1: Importar Produto */}
-      {isImportModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded border border-brand-border max-w-xl w-full p-6 relative shadow-xl my-8 max-h-[90vh] overflow-y-auto">
+      <AdminModal
+        open={isImportModalOpen}
+        onClose={() => setIsImportModalOpen(false)}
+        title="Cadastrar Produto"
+        subtitle="Importe de qualquer marketplace/site HTTPS ou vincule diretamente a um fornecedor/atacadista."
+        maxWidthClass="sm:max-w-xl"
+        footer={
+          <div className="flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => setIsImportModalOpen(false)}
-              className="absolute top-4 right-4 text-brand-textMuted hover:text-brand-text p-1"
-              aria-label="Fechar"
+              className="flex-1 sm:flex-none h-11 sm:h-10 px-4 rounded-sm bg-brand-background hover:bg-brand-elevated text-xs font-medium text-brand-text transition-colors"
             >
-              <X className="w-5 h-5" />
+              Cancelar
             </button>
+            <button
+              type="submit"
+              form="admin-import-product-form"
+              disabled={importingSaving}
+              className="flex-1 sm:flex-none h-11 sm:h-10 px-5 rounded-sm bg-brand-text text-white hover:bg-brand-accent text-xs font-semibold uppercase tracking-wider transition-colors disabled:opacity-50"
+            >
+              {importingSaving ? 'Salvando...' : 'Salvar produto'}
+            </button>
+          </div>
+        }
+      >
+        {extractionFeedback && (
+          <div className="mb-3 p-3 rounded-sm bg-brand-background border border-brand-border text-xs text-brand-text space-y-1.5">
+            <p>{extractionFeedback}</p>
+            <button
+              type="button"
+              onClick={() => setShowPasteHelper((prev) => !prev)}
+              className="text-[11px] font-semibold text-brand-text underline underline-offset-4 hover:text-brand-accent"
+            >
+              {showPasteHelper
+                ? 'Ocultar campo de texto do anúncio'
+                : 'Colar texto copiado do anúncio (preenche preço e descrição)'}
+            </button>
+          </div>
+        )}
 
-            <h3 className="font-serif text-lg font-medium text-brand-text">
-              Cadastrar Produto
-            </h3>
-            <p className="text-xs text-brand-textMuted mt-0.5">
-              Importe de qualquer marketplace/site HTTPS ou vincule diretamente a um fornecedor/atacadista.
-            </p>
+        {showPasteHelper && (
+          <div className="mb-3 p-3 rounded-sm bg-brand-background border border-dashed border-brand-border space-y-1.5">
+            <label className="text-[11px] font-medium text-brand-text block">
+              Cole aqui o texto copiado do anúncio ou catálogo (incluindo o valor R$):
+            </label>
+            <textarea
+              rows={3}
+              value={pastedAdText}
+              onChange={(e) => handleParseCopiedText(e.target.value)}
+              placeholder="Ex: Colar Corrente Veneziana... R$ 34,90..."
+              className="w-full bg-white border border-brand-border rounded-sm p-2.5 text-base sm:text-xs text-brand-text focus:border-brand-text outline-none"
+            />
+          </div>
+        )}
 
-            {extractionFeedback && (
-              <div className="mt-3 p-3 rounded-sm bg-brand-background border border-brand-border text-xs text-brand-text space-y-1.5">
-                <p>{extractionFeedback}</p>
+        <form id="admin-import-product-form" onSubmit={handleCreateImportedProduct} className="space-y-4">
+          <SupplierBindingFields
+            suppliers={suppliers}
+            selectedSupplierId={importSupplierId}
+            onPickSupplier={handlePickImportSupplier}
+            supplierName={importSupplierName}
+            onSupplierNameChange={setImportSupplierName}
+            deliveryDays={importDeliveryDays}
+            onDeliveryDaysChange={setImportDeliveryDays}
+          />
+
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <label className="text-xs font-medium text-brand-text block">
+                Link no Fornecedor (opcional)
+              </label>
+              {!extractionFeedback && (
                 <button
                   type="button"
                   onClick={() => setShowPasteHelper((prev) => !prev)}
-                  className="text-[11px] font-semibold text-brand-text underline underline-offset-4 hover:text-brand-accent"
+                  className="text-[11px] text-brand-textMuted hover:text-brand-text underline underline-offset-2"
                 >
-                  {showPasteHelper
-                    ? 'Ocultar campo de texto do anúncio'
-                    : 'Colar texto copiado do anúncio (preenche preço e descrição)'}
+                  {showPasteHelper ? 'Ocultar texto' : 'Colar texto com preço'}
                 </button>
-              </div>
-            )}
-
-            {showPasteHelper && (
-              <div className="mt-3 p-3 rounded-sm bg-brand-background border border-dashed border-brand-border space-y-1.5">
-                <label className="text-[11px] font-medium text-brand-text block">
-                  Cole aqui o texto copiado do anúncio ou catálogo (incluindo o valor R$):
-                </label>
-                <textarea
-                  rows={3}
-                  value={pastedAdText}
-                  onChange={(e) => handleParseCopiedText(e.target.value)}
-                  placeholder="Ex: Colar Corrente Veneziana... R$ 34,90..."
-                  className="w-full bg-white border border-brand-border rounded-sm p-2 text-xs text-brand-text focus:border-brand-text outline-none"
-                />
-              </div>
-            )}
-
-            <form onSubmit={handleCreateImportedProduct} className="mt-4 space-y-4">
-              <SupplierBindingFields
-                suppliers={suppliers}
-                selectedSupplierId={importSupplierId}
-                onPickSupplier={handlePickImportSupplier}
-                supplierName={importSupplierName}
-                onSupplierNameChange={setImportSupplierName}
-                deliveryDays={importDeliveryDays}
-                onDeliveryDaysChange={setImportDeliveryDays}
+              )}
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value={importUrl}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setImportUrl(val);
+                  const det = detectSupplierPlatform(val);
+                  if (det !== 'OTHER') handleSelectPlatformPreset(det);
+                }}
+                onPaste={(e) => {
+                  const pasted = e.clipboardData.getData('text').trim();
+                  if (/https?:\/\//i.test(pasted)) {
+                    e.preventDefault();
+                    setImportUrl(pasted);
+                    void handleExtractFromUrl(pasted);
+                  }
+                }}
+                placeholder="https://... (opcional para fabricante/atacado)"
+                className="flex-1 min-w-0 h-11 sm:h-10 bg-white border border-brand-border rounded-sm px-3 text-base sm:text-xs text-brand-text focus:border-brand-text outline-none"
               />
-
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-medium text-brand-text block">
-                    Link no Fornecedor (opcional para fornecedor direto)
-                  </label>
-                  {!extractionFeedback && (
-                    <button
-                      type="button"
-                      onClick={() => setShowPasteHelper((prev) => !prev)}
-                      className="text-[11px] text-brand-textMuted hover:text-brand-text underline underline-offset-2"
-                    >
-                      {showPasteHelper ? 'Ocultar texto' : 'Colar texto com preço'}
-                    </button>
-                  )}
-                </div>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={importUrl}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setImportUrl(val);
-                      const det = detectSupplierPlatform(val);
-                      if (det !== 'OTHER') handleSelectPlatformPreset(det);
-                    }}
-                    onPaste={(e) => {
-                      const pasted = e.clipboardData.getData('text').trim();
-                      if (/https?:\/\//i.test(pasted)) {
-                        e.preventDefault();
-                        setImportUrl(pasted);
-                        void handleExtractFromUrl(pasted);
-                      }
-                    }}
-                    placeholder="https://... (opcional para fabricante/atacado)"
-                    className="flex-1 h-10 bg-white border border-brand-border rounded-sm px-3 text-xs text-brand-text focus:border-brand-text outline-none"
-                  />
-                  <button
-                    type="button"
-                    disabled={extractingLink || !importUrl.trim()}
-                    onClick={() => handleExtractFromUrl(importUrl)}
-                    className="h-10 px-4 rounded-sm bg-brand-text text-white hover:bg-brand-accent text-xs font-semibold uppercase tracking-wider transition-colors disabled:opacity-50"
-                  >
-                    {extractingLink ? 'Buscando...' : 'Buscar'}
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs font-medium text-brand-text block mb-1">
-                  Nome do Produto
-                </label>
-                <input
-                  type="text"
-                  value={importName}
-                  onChange={(e) => setImportName(e.target.value)}
-                  placeholder="Ex: Corrente Grumet 316L"
-                  className="w-full h-10 bg-white border border-brand-border rounded-sm px-3 text-xs text-brand-text focus:border-brand-text outline-none"
-                  required
-                />
-              </div>
-
-              <ProductPlacementFields
-                categories={categories}
-                categoryId={importCategory}
-                onCategoryChange={setImportCategory}
-                isBestSeller={importIsBestSeller}
-                onToggleBestSeller={() => setImportIsBestSeller((prev) => !prev)}
-                isNew={importIsNew}
-                onToggleNew={() => setImportIsNew((prev) => !prev)}
-                isFeatured={importIsFeatured}
-                onToggleFeatured={() => setImportIsFeatured((prev) => !prev)}
-              />
-
-              <div>
-                <label className="text-xs font-medium text-brand-text block mb-1">
-                  Descrição do Produto
-                </label>
-                <textarea
-                  rows={3}
-                  value={importDescription}
-                  onChange={(e) => setImportDescription(e.target.value)}
-                  placeholder="Descrição extraída do anúncio ou detalhes da joia..."
-                  className="w-full bg-white border border-brand-border rounded-sm p-2.5 text-xs text-brand-text leading-relaxed focus:border-brand-text outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs font-medium text-brand-text block mb-1">
-                    Preço de Custo (R$)
-                  </label>
-                  <input
-                    type="text"
-                    value={importCost}
-                    onChange={(e) => setImportCost(e.target.value)}
-                    placeholder="29.90"
-                    className="w-full h-10 bg-white border border-brand-border rounded-sm px-3 font-mono text-xs text-brand-text focus:border-brand-text outline-none"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-medium text-brand-text block mb-1">
-                    Preço de Venda (R$)
-                  </label>
-                  <input
-                    type="text"
-                    value={importSalePrice}
-                    onChange={(e) => setImportSalePrice(e.target.value)}
-                    placeholder="129.90"
-                    className="w-full h-10 bg-white border border-brand-border rounded-sm px-3 font-mono text-xs text-brand-text focus:border-brand-text outline-none"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-brand-background px-3 py-2 border border-brand-border">
-                <span className="text-brand-textMuted">
-                  Fornecedor: <strong className="text-brand-text">{importSupplierName}</strong> ({importPlatform})
-                </span>
-                <span className="font-semibold text-emerald-700 tabular-nums">
-                  Lucro estimado: R$ {importProfit.toFixed(2).replace('.', ',')} ({importMarginPercent}%)
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs font-medium text-brand-text block mb-1">
-                    Tamanhos (separados por vírgula)
-                  </label>
-                  <input
-                    type="text"
-                    value={importSizes}
-                    onChange={(e) => setImportSizes(e.target.value)}
-                    placeholder="40cm, 45cm, 50cm, 60cm, 70cm"
-                    className="w-full h-9 bg-white border border-brand-border rounded-sm px-3 text-xs text-brand-text focus:border-brand-text outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-medium text-brand-text block mb-1">
-                    Acabamentos
-                  </label>
-                  <div className="flex items-center gap-1.5 h-9">
-                    {(
-                      [
-                        { id: 'gold', label: 'Dourado' },
-                        { id: 'silver', label: 'Prata' },
-                        { id: 'black', label: 'Preto' },
-                      ] as const
-                    ).map((fin) => {
-                      const active = importFinishes.includes(fin.id);
-                      return (
-                        <button
-                          key={fin.id}
-                          type="button"
-                          onClick={() => toggleImportFinish(fin.id)}
-                          className={`px-2.5 h-8 rounded-sm border text-[11px] font-medium transition-colors ${
-                            active
-                              ? 'bg-brand-text text-white border-brand-text'
-                              : 'bg-white text-brand-textMuted border-brand-border hover:border-brand-text'
-                          }`}
-                        >
-                          {fin.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs font-medium text-brand-text block mb-1">
-                  Fotos do Produto (prévia automática + links ou arquivo)
-                </label>
-
-                {importImages.filter((u) => u.trim()).length > 0 && (
-                  <div className="flex flex-wrap gap-2 mb-2.5">
-                    {importImages
-                      .map((u) => u.trim())
-                      .filter(Boolean)
-                      .map((imgUrl, idx) => (
-                        <div
-                          key={`${imgUrl}-${idx}`}
-                          className="relative w-16 h-20 border border-brand-border bg-brand-background overflow-hidden group"
-                        >
-                          <img
-                            src={imgUrl}
-                            alt={`Prévia ${idx + 1}`}
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover"
-                          />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setImportImages((prev) => prev.filter((_, i) => i !== idx))
-                            }
-                            className="absolute top-0.5 right-0.5 w-4 h-4 bg-black/75 text-white flex items-center justify-center text-[10px] opacity-0 group-hover:opacity-100 transition-opacity"
-                            aria-label="Remover foto"
-                          >
-                            ×
-                          </button>
-                        </div>
-                      ))}
-                  </div>
-                )}
-
-                <div className="flex items-center gap-2 mb-2">
-                  <label className="h-8 px-3 rounded-sm bg-brand-background hover:bg-brand-elevated border border-brand-border text-brand-text text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors">
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>Carregar arquivo</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      multiple
-                      className="hidden"
-                      onChange={(e) => handleFileUpload(e.target.files, 'import')}
-                    />
-                  </label>
-                </div>
-                <textarea
-                  rows={2}
-                  value={importImages.join('\n')}
-                  onChange={(e) => setImportImages(e.target.value.split('\n'))}
-                  placeholder="https://..."
-                  className="w-full bg-white border border-brand-border rounded-sm p-2 text-xs text-brand-text font-mono focus:border-brand-text outline-none"
-                />
-              </div>
-
-              <div className="pt-3 flex items-center justify-end gap-2 border-t border-brand-border">
-                <button
-                  type="button"
-                  onClick={() => setIsImportModalOpen(false)}
-                  className="h-10 px-4 rounded-sm bg-brand-background hover:bg-brand-elevated text-xs font-medium text-brand-text transition-colors"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={importingSaving}
-                  className="h-10 px-5 rounded-sm bg-brand-text text-white hover:bg-brand-accent text-xs font-semibold uppercase tracking-wider transition-colors disabled:opacity-50"
-                >
-                  {importingSaving ? 'Salvando...' : 'Salvar produto'}
-                </button>
-              </div>
-            </form>
+              <button
+                type="button"
+                disabled={extractingLink || !importUrl.trim()}
+                onClick={() => handleExtractFromUrl(importUrl)}
+                className="h-11 sm:h-10 px-4 rounded-sm bg-brand-text text-white hover:bg-brand-accent text-xs font-semibold uppercase tracking-wider transition-colors disabled:opacity-50 shrink-0"
+              >
+                {extractingLink ? 'Buscando...' : 'Buscar'}
+              </button>
+            </div>
           </div>
-        </div>
-      )}
+
+          <div>
+            <label className="text-xs font-medium text-brand-text block mb-1">
+              Nome do Produto
+            </label>
+            <input
+              type="text"
+              value={importName}
+              onChange={(e) => setImportName(e.target.value)}
+              placeholder="Ex: Corrente Grumet 316L"
+              className="w-full h-11 sm:h-10 bg-white border border-brand-border rounded-sm px-3 text-base sm:text-xs text-brand-text focus:border-brand-text outline-none"
+              required
+            />
+          </div>
+
+          <ProductPlacementFields
+            categories={categories}
+            categoryId={importCategory}
+            onCategoryChange={setImportCategory}
+            isBestSeller={importIsBestSeller}
+            onToggleBestSeller={() => setImportIsBestSeller((prev) => !prev)}
+            isNew={importIsNew}
+            onToggleNew={() => setImportIsNew((prev) => !prev)}
+            isFeatured={importIsFeatured}
+            onToggleFeatured={() => setImportIsFeatured((prev) => !prev)}
+          />
+
+          <div>
+            <label className="text-xs font-medium text-brand-text block mb-1">
+              Descrição do Produto
+            </label>
+            <textarea
+              rows={3}
+              value={importDescription}
+              onChange={(e) => setImportDescription(e.target.value)}
+              placeholder="Descrição extraída do anúncio ou detalhes da joia..."
+              className="w-full bg-white border border-brand-border rounded-sm p-2.5 text-base sm:text-xs text-brand-text leading-relaxed focus:border-brand-text outline-none"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="min-w-0">
+              <label className="text-xs font-medium text-brand-text block mb-1">
+                Custo (R$)
+              </label>
+              <input
+                type="text"
+                inputMode="decimal"
+                value={importCost}
+                onChange={(e) => setImportCost(e.target.value)}
+                placeholder="29.90"
+                className="w-full h-11 sm:h-10 bg-white border border-brand-border rounded-sm px-3 font-mono text-base sm:text-xs text-brand-text focus:border-brand-text outline-none"
+                required
+              />
+            </div>
+
+            <div className="min-w-0">
+              <label className="text-xs font-medium text-brand-text block mb-1">
+                Venda (R$)
+              </label>
+              <input
+                type="text"
+                inputMode="decimal"
+                value={importSalePrice}
+                onChange={(e) => setImportSalePrice(e.target.value)}
+                placeholder="129.90"
+                className="w-full h-11 sm:h-10 bg-white border border-brand-border rounded-sm px-3 font-mono text-base sm:text-xs text-brand-text focus:border-brand-text outline-none"
+                required
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-brand-background px-3 py-2 border border-brand-border">
+            <span className="text-brand-textMuted">
+              Fornecedor: <strong className="text-brand-text">{importSupplierName}</strong> ({importPlatform})
+            </span>
+            <span className="font-semibold text-emerald-700 tabular-nums">
+              Lucro estimado: R$ {importProfit.toFixed(2).replace('.', ',')} ({importMarginPercent}%)
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="text-xs font-medium text-brand-text block mb-1">
+                Tamanhos (separados por vírgula)
+              </label>
+              <input
+                type="text"
+                value={importSizes}
+                onChange={(e) => setImportSizes(e.target.value)}
+                placeholder="40cm, 45cm, 50cm, 60cm, 70cm"
+                className="w-full h-11 sm:h-9 bg-white border border-brand-border rounded-sm px-3 text-base sm:text-xs text-brand-text focus:border-brand-text outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-medium text-brand-text block mb-1">
+                Acabamentos
+              </label>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    { id: 'gold', label: 'Dourado' },
+                    { id: 'silver', label: 'Prata' },
+                    { id: 'black', label: 'Preto' },
+                  ] as const
+                ).map((fin) => {
+                  const active = importFinishes.includes(fin.id);
+                  return (
+                    <button
+                      key={fin.id}
+                      type="button"
+                      onClick={() => toggleImportFinish(fin.id)}
+                      className={`px-3 h-9 sm:h-8 rounded-sm border text-xs sm:text-[11px] font-medium transition-colors ${
+                        active
+                          ? 'bg-brand-text text-white border-brand-text'
+                          : 'bg-white text-brand-textMuted border-brand-border hover:border-brand-text'
+                      }`}
+                    >
+                      {fin.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label className="text-xs font-medium text-brand-text block mb-1">
+              Fotos do Produto (prévia automática + links ou arquivo)
+            </label>
+
+            {importImages.filter((u) => u.trim()).length > 0 && (
+              <div className="flex flex-wrap gap-2.5 mb-2.5">
+                {importImages
+                  .map((u) => u.trim())
+                  .filter(Boolean)
+                  .map((imgUrl, idx) => (
+                    <div
+                      key={`${imgUrl}-${idx}`}
+                      className="relative w-16 h-20 border border-brand-border bg-brand-background overflow-hidden group"
+                    >
+                      <img
+                        src={imgUrl}
+                        alt={`Prévia ${idx + 1}`}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setImportImages((prev) => prev.filter((_, i) => i !== idx))
+                        }
+                        className="absolute top-0.5 right-0.5 w-6 h-6 sm:w-5 sm:h-5 bg-black/80 text-white flex items-center justify-center text-xs opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                        aria-label="Remover foto"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+              </div>
+            )}
+
+            <div className="flex items-center gap-2 mb-2">
+              <label className="h-10 sm:h-8 px-3.5 sm:px-3 rounded-sm bg-brand-background hover:bg-brand-elevated border border-brand-border text-brand-text text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors">
+                <Upload className="w-3.5 h-3.5" />
+                <span>Carregar arquivo</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  onChange={(e) => handleFileUpload(e.target.files, 'import')}
+                />
+              </label>
+            </div>
+            <textarea
+              rows={2}
+              value={importImages.join('\n')}
+              onChange={(e) => setImportImages(e.target.value.split('\n'))}
+              placeholder="https://..."
+              className="w-full bg-white border border-brand-border rounded-sm p-2.5 text-base sm:text-xs text-brand-text font-mono focus:border-brand-text outline-none"
+            />
+          </div>
+        </form>
+      </AdminModal>
 
       {/* Modal 2: Editar Produto */}
-      {selectedProduct && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded border border-brand-border max-w-xl w-full p-6 relative shadow-xl my-8 max-h-[90vh] overflow-y-auto">
+      <AdminModal
+        open={Boolean(selectedProduct)}
+        onClose={() => setSelectedProduct(null)}
+        title="Editar Produto"
+        subtitle={selectedProduct?.name}
+        maxWidthClass="sm:max-w-xl"
+        footer={
+          <div className="flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => setSelectedProduct(null)}
-              className="absolute top-4 right-4 text-brand-textMuted hover:text-brand-text p-1"
-              aria-label="Fechar"
+              className="flex-1 sm:flex-none h-11 sm:h-10 px-4 rounded-sm bg-brand-background hover:bg-brand-elevated text-xs font-medium text-brand-text transition-colors"
             >
-              <X className="w-5 h-5" />
+              Cancelar
             </button>
-
-            <h3 className="font-serif text-lg font-medium text-brand-text">
-              Editar Produto
-            </h3>
-            <p className="text-xs text-brand-textMuted mt-0.5">
-              {selectedProduct.name}
-            </p>
-
-            <form onSubmit={handleSave} className="mt-4 space-y-3.5">
-              <div>
-                <label className="text-xs font-medium text-brand-text block mb-1">
-                  Nome do Produto
-                </label>
-                <input
-                  type="text"
-                  value={editProductName}
-                  onChange={(e) => setEditProductName(e.target.value)}
-                  className="w-full h-10 bg-white border border-brand-border rounded-sm px-3 text-xs text-brand-text focus:border-brand-text outline-none"
-                  required
-                />
-              </div>
-
-              <ProductPlacementFields
-                categories={categories}
-                categoryId={editCategoryId}
-                onCategoryChange={setEditCategoryId}
-                isBestSeller={editIsBestSeller}
-                onToggleBestSeller={() => setEditIsBestSeller((prev) => !prev)}
-                isNew={editIsNew}
-                onToggleNew={() => setEditIsNew((prev) => !prev)}
-                isFeatured={editIsFeatured}
-                onToggleFeatured={() => setEditIsFeatured((prev) => !prev)}
-              />
-
-              <div>
-                <label className="text-xs font-medium text-brand-text block mb-1">
-                  Descrição
-                </label>
-                <textarea
-                  rows={3}
-                  value={editDescription}
-                  onChange={(e) => setEditDescription(e.target.value)}
-                  className="w-full bg-white border border-brand-border rounded-sm p-2.5 text-xs text-brand-text leading-relaxed focus:border-brand-text outline-none"
-                />
-              </div>
-
-              <SupplierBindingFields
-                suppliers={suppliers}
-                selectedSupplierId={editSupplierId}
-                onPickSupplier={handlePickEditSupplier}
-                supplierName={supplierName}
-                onSupplierNameChange={setSupplierName}
-                deliveryDays={deliveryDays}
-                onDeliveryDaysChange={setDeliveryDays}
-              />
-
-              <div>
-                <label className="text-xs font-medium text-brand-text block mb-1">
-                  Link do Produto / Fornecedor (opcional)
-                </label>
-                <input
-                  type="url"
-                  value={supplierUrl}
-                  onChange={(e) => setSupplierUrl(e.target.value)}
-                  placeholder="https://... (opcional para fornecedor direto)"
-                  className="w-full h-10 bg-white border border-brand-border rounded-sm px-3 text-xs text-brand-text focus:border-brand-text outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs font-medium text-brand-text block mb-1">
-                    Custo no Fornecedor (R$)
-                  </label>
-                  <input
-                    type="text"
-                    value={supplierCost}
-                    onChange={(e) => setSupplierCost(e.target.value)}
-                    placeholder="25.00"
-                    className="w-full h-10 bg-white border border-brand-border rounded-sm px-3 font-mono text-xs text-brand-text focus:border-brand-text outline-none"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="text-xs font-medium text-brand-text block mb-1">
-                    Preço de Venda (R$)
-                  </label>
-                  <input
-                    type="text"
-                    value={salePrice}
-                    onChange={(e) => setSalePrice(e.target.value)}
-                    placeholder="129.90"
-                    className="w-full h-10 bg-white border border-brand-border rounded-sm px-3 font-mono text-xs text-brand-text focus:border-brand-text outline-none"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs font-medium text-brand-text block mb-1">
-                  Fotos (URLs separadas por linha)
-                </label>
-                <textarea
-                  rows={2}
-                  value={editImagesText}
-                  onChange={(e) => setEditImagesText(e.target.value)}
-                  className="w-full bg-white border border-brand-border rounded-sm p-2 text-xs text-brand-text font-mono focus:border-brand-text outline-none"
-                />
-              </div>
-
-              <div className="pt-3 flex items-center justify-end gap-2 border-t border-brand-border">
-                <button
-                  type="button"
-                  onClick={() => setSelectedProduct(null)}
-                  className="h-10 px-4 rounded-sm bg-brand-background hover:bg-brand-elevated text-xs font-medium text-brand-text transition-colors"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="h-10 px-5 rounded-sm bg-brand-text text-white hover:bg-brand-accent text-xs font-semibold uppercase tracking-wider transition-colors disabled:opacity-50"
-                >
-                  {saving ? 'Salvando...' : 'Salvar alterações'}
-                </button>
-              </div>
-            </form>
+            <button
+              type="submit"
+              form="admin-edit-product-form"
+              disabled={saving}
+              className="flex-1 sm:flex-none h-11 sm:h-10 px-5 rounded-sm bg-brand-text text-white hover:bg-brand-accent text-xs font-semibold uppercase tracking-wider transition-colors disabled:opacity-50"
+            >
+              {saving ? 'Salvando...' : 'Salvar alterações'}
+            </button>
           </div>
-        </div>
-      )}
+        }
+      >
+        <form id="admin-edit-product-form" onSubmit={handleSave} className="space-y-4">
+          <div>
+            <label className="text-xs font-medium text-brand-text block mb-1">
+              Nome do Produto
+            </label>
+            <input
+              type="text"
+              value={editProductName}
+              onChange={(e) => setEditProductName(e.target.value)}
+              className="w-full h-11 sm:h-10 bg-white border border-brand-border rounded-sm px-3 text-base sm:text-xs text-brand-text focus:border-brand-text outline-none"
+              required
+            />
+          </div>
+
+          <ProductPlacementFields
+            categories={categories}
+            categoryId={editCategoryId}
+            onCategoryChange={setEditCategoryId}
+            isBestSeller={editIsBestSeller}
+            onToggleBestSeller={() => setEditIsBestSeller((prev) => !prev)}
+            isNew={editIsNew}
+            onToggleNew={() => setEditIsNew((prev) => !prev)}
+            isFeatured={editIsFeatured}
+            onToggleFeatured={() => setEditIsFeatured((prev) => !prev)}
+          />
+
+          <div>
+            <label className="text-xs font-medium text-brand-text block mb-1">
+              Descrição
+            </label>
+            <textarea
+              rows={3}
+              value={editDescription}
+              onChange={(e) => setEditDescription(e.target.value)}
+              className="w-full bg-white border border-brand-border rounded-sm p-2.5 text-base sm:text-xs text-brand-text leading-relaxed focus:border-brand-text outline-none"
+            />
+          </div>
+
+          <SupplierBindingFields
+            suppliers={suppliers}
+            selectedSupplierId={editSupplierId}
+            onPickSupplier={handlePickEditSupplier}
+            supplierName={supplierName}
+            onSupplierNameChange={setSupplierName}
+            deliveryDays={deliveryDays}
+            onDeliveryDaysChange={setDeliveryDays}
+          />
+
+          <div>
+            <label className="text-xs font-medium text-brand-text block mb-1">
+              Link do Produto / Fornecedor (opcional)
+            </label>
+            <input
+              type="url"
+              value={supplierUrl}
+              onChange={(e) => setSupplierUrl(e.target.value)}
+              placeholder="https://... (opcional para fornecedor direto)"
+              className="w-full h-11 sm:h-10 bg-white border border-brand-border rounded-sm px-3 text-base sm:text-xs text-brand-text focus:border-brand-text outline-none"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="min-w-0">
+              <label className="text-xs font-medium text-brand-text block mb-1">
+                Custo (R$)
+              </label>
+              <input
+                type="text"
+                inputMode="decimal"
+                value={supplierCost}
+                onChange={(e) => setSupplierCost(e.target.value)}
+                placeholder="25.00"
+                className="w-full h-11 sm:h-10 bg-white border border-brand-border rounded-sm px-3 font-mono text-base sm:text-xs text-brand-text focus:border-brand-text outline-none"
+                required
+              />
+            </div>
+
+            <div className="min-w-0">
+              <label className="text-xs font-medium text-brand-text block mb-1">
+                Venda (R$)
+              </label>
+              <input
+                type="text"
+                inputMode="decimal"
+                value={salePrice}
+                onChange={(e) => setSalePrice(e.target.value)}
+                placeholder="129.90"
+                className="w-full h-11 sm:h-10 bg-white border border-brand-border rounded-sm px-3 font-mono text-base sm:text-xs text-brand-text focus:border-brand-text outline-none"
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="text-xs font-medium text-brand-text block mb-1">
+              Fotos (URLs separadas por linha)
+            </label>
+            <div className="flex items-center gap-2 mb-2">
+              <label className="h-10 sm:h-8 px-3.5 sm:px-3 rounded-sm bg-brand-background hover:bg-brand-elevated border border-brand-border text-brand-text text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors">
+                <Upload className="w-3.5 h-3.5" />
+                <span>Adicionar foto do aparelho</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  onChange={(e) => handleFileUpload(e.target.files, 'edit')}
+                />
+              </label>
+            </div>
+            <textarea
+              rows={2}
+              value={editImagesText}
+              onChange={(e) => setEditImagesText(e.target.value)}
+              className="w-full bg-white border border-brand-border rounded-sm p-2.5 text-base sm:text-xs text-brand-text font-mono focus:border-brand-text outline-none"
+            />
+          </div>
+        </form>
+      </AdminModal>
 
       {/* Toast Feedback */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-brand-text text-white px-4 py-3 rounded-sm shadow-lg flex items-center gap-2 text-xs font-medium">
-          <Check className="w-4 h-4 text-emerald-400" />
+        <div className="fixed bottom-20 md:bottom-6 inset-x-4 sm:inset-x-auto sm:right-6 sm:max-w-sm z-50 bg-[#0A0A0A] text-white px-4 py-3 rounded-sm shadow-lg flex items-center gap-2 text-xs font-medium border border-white/10">
+          <Check className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}

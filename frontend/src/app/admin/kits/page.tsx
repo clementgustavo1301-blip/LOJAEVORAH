@@ -132,14 +132,14 @@ export default function AdminKitsPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-brand-border">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-5 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5 sm:gap-4 pb-4 border-b border-brand-border">
         <div>
           <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-gold block">
-            Promoções & Combos
+            Promoções &amp; Combos
           </span>
-          <h1 className="text-xl font-semibold text-brand-text mt-1 flex items-center gap-2">
-            <Layers className="w-5 h-5 text-brand-gold" />
+          <h1 className="font-serif text-2xl sm:text-3xl font-medium text-brand-text mt-1 flex items-center gap-2">
+            <Layers className="w-5 h-5 text-brand-gold shrink-0" />
             <span>Configurar &ldquo;Monte seu Kit&rdquo;</span>
           </h1>
           <p className="text-xs text-brand-textMuted mt-1">
@@ -151,7 +151,7 @@ export default function AdminKitsPage() {
         <Link
           href="/monte-seu-kit"
           target="_blank"
-          className="h-9 px-3.5 border border-brand-border bg-white hover:border-brand-text text-xs font-medium text-brand-text inline-flex items-center gap-1.5 transition-colors"
+          className="w-full sm:w-auto h-10 sm:h-9 px-3.5 border border-brand-border bg-white hover:border-brand-text text-xs font-medium text-brand-text inline-flex items-center justify-center gap-1.5 transition-colors shrink-0"
         >
           <span>Visualizar na loja</span>
           <ExternalLink className="w-3.5 h-3.5" />
@@ -175,10 +175,10 @@ export default function AdminKitsPage() {
         </div>
       )}
 
-      <form onSubmit={handleSave} className="space-y-6">
+      <form onSubmit={handleSave} className="space-y-5 sm:space-y-6">
         {/* Status e Apresentação */}
-        <section className="bg-white border border-brand-border p-6 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-brand-border">
+        <section className="bg-white border border-brand-border p-4 sm:p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-brand-border">
             <div>
               <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-text">
                 Status e Apresentação Editorial
@@ -187,7 +187,7 @@ export default function AdminKitsPage() {
                 Controle se o construtor de kits está ativo para clientes.
               </p>
             </div>
-            <label className="inline-flex items-center gap-2.5 cursor-pointer text-xs font-medium text-brand-text">
+            <label className="inline-flex items-center gap-2.5 cursor-pointer text-xs font-medium text-brand-text self-start sm:self-auto">
               <input
                 type="checkbox"
                 checked={settings.enabled}
@@ -210,7 +210,7 @@ export default function AdminKitsPage() {
                 required
                 value={settings.title}
                 onChange={(e) => setSettings((prev) => ({ ...prev, title: e.target.value }))}
-                className="w-full h-10 px-3 bg-brand-background border border-brand-border text-sm text-brand-text focus:border-brand-text focus:bg-white outline-none"
+                className="w-full h-11 sm:h-10 px-3 bg-brand-background border border-brand-border text-base sm:text-sm text-brand-text focus:border-brand-text focus:bg-white outline-none"
               />
             </div>
 
@@ -225,14 +225,14 @@ export default function AdminKitsPage() {
                 required
                 value={settings.subtitle}
                 onChange={(e) => setSettings((prev) => ({ ...prev, subtitle: e.target.value }))}
-                className="w-full p-3 bg-brand-background border border-brand-border text-sm text-brand-text focus:border-brand-text focus:bg-white outline-none resize-none"
+                className="w-full p-3 bg-brand-background border border-brand-border text-base sm:text-sm text-brand-text focus:border-brand-text focus:bg-white outline-none resize-none"
               />
             </div>
           </div>
         </section>
 
         {/* Limites e Regras de Margem */}
-        <section className="bg-white border border-brand-border p-6 space-y-5">
+        <section className="bg-white border border-brand-border p-4 sm:p-6 space-y-5">
           <div className="pb-3 border-b border-brand-border">
             <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-text">
               Limites de Peças e Teto de Desconto
@@ -243,7 +243,7 @@ export default function AdminKitsPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
             <div>
               <label htmlFor="kit-min" className="block text-xs font-medium text-brand-text mb-1">
                 Mínimo de peças
@@ -251,6 +251,7 @@ export default function AdminKitsPage() {
               <input
                 id="kit-min"
                 type="number"
+                inputMode="numeric"
                 min={2}
                 max={5}
                 value={settings.minItems}
@@ -262,7 +263,7 @@ export default function AdminKitsPage() {
                     maxItems: Math.max(val, prev.maxItems),
                   }));
                 }}
-                className="w-full h-10 px-3 bg-brand-background border border-brand-border text-sm text-brand-text tabular-nums focus:border-brand-text focus:bg-white outline-none"
+                className="w-full h-11 sm:h-10 px-3 bg-brand-background border border-brand-border text-base sm:text-sm text-brand-text tabular-nums focus:border-brand-text focus:bg-white outline-none"
               />
             </div>
 
@@ -273,6 +274,7 @@ export default function AdminKitsPage() {
               <input
                 id="kit-max"
                 type="number"
+                inputMode="numeric"
                 min={settings.minItems}
                 max={10}
                 value={settings.maxItems}
@@ -283,7 +285,7 @@ export default function AdminKitsPage() {
                   );
                   setSettings((prev) => ({ ...prev, maxItems: val }));
                 }}
-                className="w-full h-10 px-3 bg-brand-background border border-brand-border text-sm text-brand-text tabular-nums focus:border-brand-text focus:bg-white outline-none"
+                className="w-full h-11 sm:h-10 px-3 bg-brand-background border border-brand-border text-base sm:text-sm text-brand-text tabular-nums focus:border-brand-text focus:bg-white outline-none"
               />
             </div>
 
@@ -294,6 +296,7 @@ export default function AdminKitsPage() {
               <input
                 id="kit-cap"
                 type="number"
+                inputMode="decimal"
                 min={0}
                 max={HARD_MAX_KIT_DISCOUNT_PERCENT}
                 step="0.5"
@@ -312,21 +315,21 @@ export default function AdminKitsPage() {
                     })),
                   }));
                 }}
-                className="w-full h-10 px-3 bg-brand-background border border-brand-border text-sm text-brand-text tabular-nums focus:border-brand-text focus:bg-white outline-none"
+                className="w-full h-11 sm:h-10 px-3 bg-brand-background border border-brand-border text-base sm:text-sm text-brand-text tabular-nums focus:border-brand-text focus:bg-white outline-none"
               />
             </div>
           </div>
 
           {/* Faixas Progressivas */}
           <div className="space-y-3 pt-2">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-[0.12em] text-brand-text">
                 Faixas Progressivas de Desconto
               </span>
               <button
                 type="button"
                 onClick={handleAddTier}
-                className="h-8 px-3 border border-brand-border hover:border-brand-text text-[11px] font-medium text-brand-text inline-flex items-center gap-1 transition-colors"
+                className="h-9 sm:h-8 px-3 border border-brand-border hover:border-brand-text text-xs sm:text-[11px] font-medium text-brand-text inline-flex items-center gap-1 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Adicionar faixa</span>
@@ -337,41 +340,43 @@ export default function AdminKitsPage() {
               {settings.tiers.map((tier, idx) => (
                 <div
                   key={`tier-${idx}`}
-                  className="grid grid-cols-12 gap-3 items-center p-3 bg-brand-background border border-brand-border"
+                  className="grid grid-cols-12 gap-2.5 sm:gap-3 items-end p-3 bg-brand-background border border-brand-border"
                 >
                   <div className="col-span-5">
                     <label className="block text-[10px] uppercase tracking-wider text-brand-textMuted mb-1">
-                      A partir de (peças)
+                      Mín. peças
                     </label>
                     <input
                       type="number"
+                      inputMode="numeric"
                       min={settings.minItems}
                       max={settings.maxItems}
                       value={tier.minItems}
                       onChange={(e) => handleTierChange(idx, 'minItems', e.target.value)}
-                      className="w-full h-9 px-2.5 bg-white border border-brand-border text-xs text-brand-text tabular-nums outline-none focus:border-brand-text"
+                      className="w-full h-10 sm:h-9 px-2.5 bg-white border border-brand-border text-base sm:text-xs text-brand-text tabular-nums outline-none focus:border-brand-text"
                     />
                   </div>
                   <div className="col-span-5">
                     <label className="block text-[10px] uppercase tracking-wider text-brand-textMuted mb-1">
-                      Desconto (% — máx. {settings.maxDiscountPercent}%)
+                      Desc. % (máx. {settings.maxDiscountPercent}%)
                     </label>
                     <input
                       type="number"
+                      inputMode="decimal"
                       min={0}
                       max={settings.maxDiscountPercent}
                       step="0.5"
                       value={tier.discountPercent}
                       onChange={(e) => handleTierChange(idx, 'discountPercent', e.target.value)}
-                      className="w-full h-9 px-2.5 bg-white border border-brand-border text-xs text-brand-text tabular-nums outline-none focus:border-brand-text"
+                      className="w-full h-10 sm:h-9 px-2.5 bg-white border border-brand-border text-base sm:text-xs text-brand-text tabular-nums outline-none focus:border-brand-text"
                     />
                   </div>
-                  <div className="col-span-2 flex justify-end pt-4">
+                  <div className="col-span-2 flex justify-end">
                     <button
                       type="button"
                       disabled={settings.tiers.length <= 1}
                       onClick={() => handleRemoveTier(idx)}
-                      className="p-2 text-brand-textMuted hover:text-red-700 disabled:opacity-30 transition-colors"
+                      className="w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center text-brand-textMuted hover:text-red-700 disabled:opacity-30 transition-colors"
                       aria-label="Remover faixa"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -389,7 +394,7 @@ export default function AdminKitsPage() {
               onChange={(e) =>
                 setSettings((prev) => ({ ...prev, allowCouponStacking: e.target.checked }))
               }
-              className="w-4 h-4 accent-[#0A0A0A] mt-0.5"
+              className="w-4 h-4 accent-[#0A0A0A] mt-0.5 shrink-0"
             />
             <span>
               Permitir acumular cupom promocional em outros itens da sacola junto com kit{' '}
@@ -404,7 +409,7 @@ export default function AdminKitsPage() {
           <button
             type="submit"
             disabled={saving}
-            className="h-11 px-7 bg-[#0A0A0A] hover:bg-brand-gold hover:text-[#0A0A0A] text-white text-xs font-semibold uppercase tracking-[0.16em] inline-flex items-center gap-2 transition-colors disabled:opacity-60"
+            className="w-full sm:w-auto h-11 px-7 bg-[#0A0A0A] hover:bg-brand-gold hover:text-[#0A0A0A] text-white text-xs font-semibold uppercase tracking-[0.16em] inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             <span>{saving ? 'Salvando...' : 'Salvar configurações'}</span>

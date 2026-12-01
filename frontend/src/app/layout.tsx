@@ -3,10 +3,7 @@ import localFont from 'next/font/local';
 import './globals.css';
 import { AuthProvider } from '@/context/auth-context';
 import { CartProvider } from '@/context/cart-context';
-import { TopBar } from '@/components/layout/top-bar';
-import { Header } from '@/components/layout/header';
-import { Footer } from '@/components/layout/footer';
-import { MiniCartHost } from '@/components/cart/mini-cart-host';
+import { StorefrontShell } from '@/components/layout/storefront-shell';
 import { NavigationProgress } from '@/components/layout/navigation-progress';
 import { MetaPixel } from '@/components/analytics/meta-pixel';
 import { getPublicMarketingConfig } from '@/lib/marketing-config-server';
@@ -109,11 +106,7 @@ export default function RootLayout({
           <CartProvider>
             <MetaPixel />
             <NavigationProgress />
-            <TopBar />
-            <Header />
-            <MiniCartHost />
-            <main className="flex-1 flex flex-col">{children}</main>
-            <Footer />
+            <StorefrontShell>{children}</StorefrontShell>
           </CartProvider>
         </AuthProvider>
       </body>
