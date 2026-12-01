@@ -104,7 +104,7 @@ export function CookieConsentBanner() {
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-text">
-                  Cookies &amp; Privacidade (LGPD)
+                  Cookies &amp; Privacidade
                 </h2>
                 <button
                   type="button"
@@ -172,7 +172,7 @@ export function CookieConsentBanner() {
             <div className="shrink-0 flex items-start justify-between gap-3 px-5 py-4 border-b border-brand-border">
               <div>
                 <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-brand-gold block">
-                  Conformidade LGPD • Lei nº 13.709/2018
+                  Privacidade EVORAH
                 </span>
                 <h3 className="font-serif text-xl font-medium text-brand-text mt-0.5">
                   Preferências de Cookies
