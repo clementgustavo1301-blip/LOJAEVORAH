@@ -7,18 +7,32 @@ import {
   captureAttributionFromLocation,
   trackMetaPageView,
 } from '@/lib/meta-attribution';
+import {
+  isMarketingConsentAllowed,
+  subscribeCookieConsent,
+} from '@/lib/cookie-consent';
 
 const ENV_META_PIXEL_ID = (process.env.NEXT_PUBLIC_META_PIXEL_ID || '')
   .replace(/\D/g, '')
   .trim();
 
-function MetaRouteTracker({ pixelReady }: { pixelReady: boolean }) {
+function MetaRouteTracker({
+  pixelReady,
+  marketingAllowed,
+}: {
+  pixelReady: boolean;
+  marketingAllowed: boolean;
+}) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const lastTrackedUrlRef = useRef<string>('');
 
   useEffect(() => {
-    // Sempre captura UTMs / fbclid / _fbp / _fbc na entrada, mesmo antes do Pixel configurar
+    if (!marketingAllowed) {
+      lastTrackedUrlRef.current = '';
+      return;
+    }
+
     captureAttributionFromLocation();
 
     if (!pathname || pathname.startsWith('/admin')) {
@@ -36,7 +50,7 @@ function MetaRouteTracker({ pixelReady }: { pixelReady: boolean }) {
       lastTrackedUrlRef.current = currentUrl;
       trackMetaPageView(currentUrl);
     }
-  }, [pathname, searchParams, pixelReady]);
+  }, [pathname, searchParams, pixelReady, marketingAllowed]);
 
   return null;
 }
@@ -47,9 +61,21 @@ export function MetaPixel() {
     ENV_META_PIXEL_ID.length >= 8 ? ENV_META_PIXEL_ID : null
   );
   const [scriptLoaded, setScriptLoaded] = useState(false);
+  const [marketingAllowed, setMarketingAllowed] = useState<boolean>(true);
 
   useEffect(() => {
-    captureAttributionFromLocation();
+    const initialAllowed = isMarketingConsentAllowed();
+    setMarketingAllowed(initialAllowed);
+    if (initialAllowed) {
+      captureAttributionFromLocation();
+    }
+
+    const unsubscribe = subscribeCookieConsent((consent) => {
+      setMarketingAllowed(consent.marketing);
+      if (consent.marketing) {
+        captureAttributionFromLocation();
+      }
+    });
 
     let active = true;
     fetch('/api/marketing/public-config', { cache: 'no-store' })
@@ -68,18 +94,26 @@ export function MetaPixel() {
 
     return () => {
       active = false;
+      unsubscribe();
     };
   }, []);
 
   const isAdminRoute = Boolean(pathname?.startsWith('/admin'));
+  const canLoadPixel = Boolean(pixelId && !isAdminRoute && marketingAllowed);
 
   return (
     <>
       <Suspense fallback={null}>
-        <MetaRouteTracker pixelReady={Boolean(pixelId) && (scriptLoaded || typeof window !== 'undefined' && typeof window.fbq === 'function')} />
+        <MetaRouteTracker
+          marketingAllowed={marketingAllowed}
+          pixelReady={
+            canLoadPixel &&
+            (scriptLoaded || (typeof window !== 'undefined' && typeof window.fbq === 'function'))
+          }
+        />
       </Suspense>
 
-      {pixelId && !isAdminRoute && (
+      {canLoadPixel && pixelId && (
         <>
           <Script
             id={`evorah-meta-pixel-${pixelId}`}
@@ -95,6 +129,7 @@ export function MetaPixel() {
                 t.src=v;s=b.getElementsByTagName(e)[0];
                 s.parentNode.insertBefore(t,s)}(window, document,'script',
                 'https://connect.facebook.net/en_US/fbevents.js');
+                fbq('consent', 'grant');
                 fbq('init', '${pixelId}');
               `,
             }}

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Logo } from '@/components/ui/logo';
 import { FooterNewsletter } from '@/components/layout/footer-newsletter';
 import { TrustSeals } from '@/components/ui/trust-seals';
+import { CookiePreferencesTrigger } from '@/components/privacy/cookie-preferences-trigger';
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -94,6 +95,9 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <CookiePreferencesTrigger />
+            </li>
+            <li>
               <Link
                 href="/conta?aba=pedidos"
                 className="text-brand-text font-medium hover:text-brand-gold transition-colors inline-flex items-center gap-1.5"
@@ -148,6 +152,7 @@ export function Footer() {
             <Link href="/privacidade" className="hover:text-brand-text transition-colors">
               Privacidade
             </Link>
+            <CookiePreferencesTrigger label="Cookies" />
             <Link href="/rastreio" className="hover:text-brand-text transition-colors">
               Rastreio
             </Link>

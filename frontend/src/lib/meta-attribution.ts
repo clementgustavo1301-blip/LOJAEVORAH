@@ -1,6 +1,7 @@
 'use client';
 
 import type { OrderAttribution } from '@/types';
+import { isMarketingConsentAllowed } from '@/lib/cookie-consent';
 
 const ATTRIBUTION_STORAGE_KEY = 'evorah_attribution_v1';
 const ATTRIBUTION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -44,7 +45,7 @@ export function ensureMetaBrowserIdentifiers(fbclidFromUrl?: string): {
   fbp?: string;
   fbc?: string;
 } {
-  if (typeof window === 'undefined') return {};
+  if (typeof window === 'undefined' || !isMarketingConsentAllowed()) return {};
 
   let fbp = readCookie('_fbp');
   if (!fbp) {
@@ -63,7 +64,7 @@ export function ensureMetaBrowserIdentifiers(fbclidFromUrl?: string): {
 }
 
 export function captureAttributionFromLocation(): OrderAttribution {
-  if (typeof window === 'undefined') return {};
+  if (typeof window === 'undefined' || !isMarketingConsentAllowed()) return {};
 
   let stored: (OrderAttribution & { expiresAt?: number }) | null = null;
   try {
@@ -176,7 +177,7 @@ export function trackMetaEvent(params: {
   };
   sendToServerCapi?: boolean;
 }) {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || !isMarketingConsentAllowed()) return;
 
   const eventId = params.eventId || createMetaEventId(params.eventName.toLowerCase());
   const attribution = getStoredOrderAttribution();
@@ -211,7 +212,7 @@ export function trackMetaEvent(params: {
 }
 
 export function trackMetaPageView(url?: string) {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || !isMarketingConsentAllowed()) return;
   const eventId = createMetaEventId('pv');
   const attribution = captureAttributionFromLocation();
   const eventSourceUrl = url || window.location.href;

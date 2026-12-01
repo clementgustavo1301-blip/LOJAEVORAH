@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Lock, Database, FileCheck2, ArrowRight } from 'lucide-react';
 import { TrustSeals } from '@/components/ui/trust-seals';
+import { CookiePreferencesTrigger } from '@/components/privacy/cookie-preferences-trigger';
 
 export const metadata: Metadata = {
   title: 'Política de Privacidade e Segurança (LGPD)',
@@ -78,10 +79,25 @@ export default function PrivacidadePage() {
 
             <div className="pt-5 border-t border-brand-border">
               <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-text mb-2">
+                Política de Cookies e Tecnologias de Medição
+              </h2>
+              <p className="text-xs text-brand-textMuted leading-relaxed">
+                Utilizamos cookies essenciais (autenticação de conta, sacola de compras e proteção anti-robô Cloudflare Turnstile) e cookies opcionais de medição/publicidade da Meta Ads (<code className="text-[11px] bg-brand-background px-1">_fbp</code>, <code className="text-[11px] bg-brand-background px-1">_fbc</code> e API de Conversões) para mensurar o desempenho de campanhas. Você pode revogar ou personalizar os cookies opcionais a qualquer momento com efeito imediato:
+              </p>
+              <div className="mt-3">
+                <CookiePreferencesTrigger
+                  label="Gerenciar Preferências de Cookies"
+                  className="h-9 px-4 bg-brand-background border border-brand-border hover:border-brand-text text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-text transition-colors"
+                />
+              </div>
+            </div>
+
+            <div className="pt-5 border-t border-brand-border">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-text mb-2">
                 Encarregado de Dados (DPO) e Compartilhamento
               </h2>
               <p className="text-xs text-brand-textMuted leading-relaxed">
-                Nunca comercializamos, alugamos ou cedemos sua base cadastral a terceiros para fins publicitários. O compartilhamento restringe-se apenas ao processador de pagamentos (Mercado Pago) e à transportadora responsável pela entrega. Contato com nosso Encarregado de Dados (DPO):{' '}
+                Nunca comercializamos, alugamos ou cedemos sua base cadastral a terceiros. O compartilhamento restringe-se aos operadores estritamente necessários à operação do pedido (processador de pagamentos Mercado Pago, logística de entrega e mensuração de conversões quando autorizada). Contato com nosso Encarregado de Dados (DPO):{' '}
                 <strong className="text-brand-text font-medium">contato@evorah.com.br</strong>.
               </p>
             </div>
