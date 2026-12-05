@@ -83,7 +83,22 @@ export const CARRIER_OPTIONS = [
   'Entrega Própria',
 ];
 
+export const RICKN9VE_PRIMARY_SUPPLIER: Supplier = {
+  id: 'sup-rickn9ve',
+  name: 'RicKn9ve',
+  platform: 'DIRECT',
+  websiteUrl: 'https://www.rik9shop.com.br',
+  whatsapp: '',
+  email: '',
+  defaultCarrier: 'Correios',
+  estimatedDeliveryDays: '2 a 5 dias úteis',
+  notes: 'Fornecedor principal EVORAH (Atacado / Dropshipping) — catálogo oficial em rik9shop.com.br.',
+  isActive: true,
+  createdAt: '2026-01-10T09:00:00.000Z',
+};
+
 export const DEFAULT_SUPPLIERS: Supplier[] = [
+  RICKN9VE_PRIMARY_SUPPLIER,
   {
     id: 'sup-atacado-sp',
     name: 'Atacado Inox 316L • São Paulo',
@@ -154,6 +169,12 @@ export function detectSupplierPlatform(url?: string, supplierName?: string): Sup
   if (combined.includes('shein')) return 'SHEIN';
   if (combined.includes('temu')) return 'TEMU';
   if (
+    combined.includes('rik9shop') ||
+    combined.includes('rik9') ||
+    combined.includes('rickn9ve') ||
+    combined.includes('ricknove') ||
+    combined.includes('rick9') ||
+    combined.includes('sistemawbuy') ||
     combined.includes('direto') ||
     combined.includes('atacado') ||
     combined.includes('fabrica') ||
@@ -172,6 +193,17 @@ export function resolveSupplierPreset(platform: SupplierPlatform): SupplierPlatf
 }
 
 export function inferSupplierNameFromUrl(rawUrl: string): string {
+  const lower = (rawUrl || '').toLowerCase();
+  if (
+    lower.includes('rik9shop') ||
+    lower.includes('rik9') ||
+    lower.includes('rickn9ve') ||
+    lower.includes('ricknove') ||
+    lower.includes('rick9') ||
+    lower.includes('sistemawbuy')
+  ) {
+    return 'RicKn9ve';
+  }
   const platform = detectSupplierPlatform(rawUrl);
   if (platform !== 'OTHER' && platform !== 'DIRECT') {
     return SUPPLIER_PLATFORM_META[platform].defaultSupplierName;
@@ -203,6 +235,15 @@ export function getStoredSuppliers(): Supplier[] {
     }
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed) && parsed.length > 0) {
+      const hasRicKn9ve = parsed.some((s: Supplier) => {
+        const ref = `${s?.id || ''} ${s?.name || ''} ${s?.websiteUrl || ''}`.toLowerCase();
+        return ref.includes('rickn9ve') || ref.includes('rik9');
+      });
+      if (!hasRicKn9ve) {
+        const merged = [RICKN9VE_PRIMARY_SUPPLIER, ...parsed];
+        window.localStorage.setItem(LOCAL_SUPPLIERS_KEY, JSON.stringify(merged));
+        return merged;
+      }
       return parsed;
     }
   } catch {

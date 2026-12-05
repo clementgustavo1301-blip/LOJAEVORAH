@@ -43,6 +43,7 @@ export function toAbsoluteUrl(pathOrUrl: string, siteUrl = getSiteUrl()): string
 
 export function sanitizeSeoText(raw: string | undefined | null, maxLength = 158): string {
   const cleaned = String(raw || '')
+    .replace(/\uFFFD/g, '')
     .replace(/\s+/g, ' ')
     .replace(/[\u200B-\u200D\uFEFF]/g, '')
     .trim();

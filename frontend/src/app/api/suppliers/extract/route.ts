@@ -3,6 +3,14 @@ import { lookup } from 'node:dns/promises';
 import net from 'node:net';
 import { getAuthorizedAdminDb } from '@/lib/admin-api-auth';
 import {
+  cleanWhiteLabelDescription,
+  cleanWhiteLabelTitle,
+  decodeHtmlEntities,
+  isRicKn9veReference,
+  normalizeSupplierName,
+  repairCorruptedPortugueseText,
+} from '@/lib/catalog-sanitizer';
+import {
   detectSupplierPlatform,
   inferSupplierNameFromUrl,
   resolveSupplierPreset,
@@ -76,17 +84,73 @@ async function isAllowedSupplierUrl(rawUrl: string): Promise<boolean> {
   }
 }
 
+function detectCharsetLabel(contentTypeHeader: string | null, headLatin1: string): string | null {
+  const headerMatch = contentTypeHeader?.match(/charset\s*=\s*["']?([a-zA-Z0-9._-]+)/i);
+  if (headerMatch?.[1]) return headerMatch[1].toLowerCase().trim();
+
+  const metaCharset = headLatin1.match(/<meta[^>]+charset\s*=\s*["']?\s*([a-zA-Z0-9._-]+)/i);
+  if (metaCharset?.[1]) return metaCharset[1].toLowerCase().trim();
+
+  const metaHttpEquiv = headLatin1.match(
+    /<meta[^>]+http-equiv=["']?content-type["']?[^>]+charset\s*=\s*([a-zA-Z0-9._-]+)/i
+  );
+  if (metaHttpEquiv?.[1]) return metaHttpEquiv[1].toLowerCase().trim();
+
+  return null;
+}
+
+async function decodeHtmlResponse(response: Response): Promise<string> {
+  const buffer = await response.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  const headProbe = new TextDecoder('latin1').decode(bytes.subarray(0, Math.min(bytes.length, 4096)));
+  const charset = detectCharsetLabel(response.headers.get('content-type'), headProbe);
+
+  if (
+    charset === 'iso-8859-1' ||
+    charset === 'iso8859-1' ||
+    charset === 'latin1' ||
+    charset === 'latin-1' ||
+    charset === 'windows-1252' ||
+    charset === 'cp1252'
+  ) {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+
+  if (charset && charset !== 'utf-8' && charset !== 'utf8') {
+    try {
+      return new TextDecoder(charset).decode(bytes);
+    } catch {
+      // Fall back to UTF-8 / windows-1252 detection below
+    }
+  }
+
+  const utf8Text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+  if (utf8Text.includes('\uFFFD')) {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+  return utf8Text;
+}
+
+function isBotChallengeHtml(html: string): boolean {
+  const lower = html.toLowerCase();
+  if (lower.includes('<title>continuando para a loja')) return true;
+  if (lower.includes('name="pow_nonce"') || lower.includes("name='pow_nonce'")) return true;
+  if (lower.includes('cf-browser-verification') || lower.includes('challenge-platform')) return true;
+  if (lower.includes('<title>just a moment')) return true;
+  return false;
+}
+
 async function fetchAllowedSupplierHtml(
   startUrl: string,
   userAgent: string
-): Promise<{ ok: boolean; html: string; finalUrl: string } | null> {
+): Promise<{ ok: boolean; html: string; finalUrl: string; blockedByChallenge?: boolean } | null> {
   let currentUrl = startUrl;
 
   for (let hop = 0; hop < 5; hop++) {
     if (!(await isAllowedSupplierUrl(currentUrl))) return null;
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 4500);
+    const timeout = setTimeout(() => controller.abort(), 5000);
     try {
       const response = await fetch(currentUrl, {
         method: 'GET',
@@ -108,7 +172,10 @@ async function fetchAllowedSupplierHtml(
       }
 
       if (!response.ok) return null;
-      const html = await response.text();
+      const html = await decodeHtmlResponse(response);
+      if (isBotChallengeHtml(html)) {
+        return { ok: false, html: '', finalUrl: currentUrl, blockedByChallenge: true };
+      }
       return { ok: true, html, finalUrl: currentUrl };
     } finally {
       clearTimeout(timeout);
@@ -133,6 +200,8 @@ export interface ExtractedSupplierProduct {
   suggestedFinishes: ('silver' | 'gold' | 'black')[];
   estimatedDeliveryDays: string;
   extractionMethod: string;
+  galleryLimited?: boolean;
+  notice?: string;
 }
 
 function detectPlatform(url: string, siteName?: string): {
@@ -142,11 +211,15 @@ function detectPlatform(url: string, siteName?: string): {
 } {
   const platform = detectSupplierPlatform(url, siteName);
   const preset = resolveSupplierPreset(platform);
-  const supplierName =
-    siteName?.trim() ||
-    (platform === 'OTHER' || platform === 'DIRECT'
-      ? inferSupplierNameFromUrl(url)
-      : preset.defaultSupplierName);
+  const supplierName = isRicKn9veReference(url) || isRicKn9veReference(siteName)
+    ? 'RicKn9ve'
+    : normalizeSupplierName(
+        siteName?.trim() ||
+          (platform === 'OTHER' || platform === 'DIRECT'
+            ? inferSupplierNameFromUrl(url)
+            : preset.defaultSupplierName),
+        url
+      );
 
   return {
     platform,
@@ -181,29 +254,6 @@ function inferCategoryFromName(name: string): string {
   return 'cat-correntes';
 }
 
-function decodeHtmlEntities(text: string): string {
-  return text
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&apos;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&ccedil;/gi, 'ç')
-    .replace(/&atilde;/gi, 'ã')
-    .replace(/&otilde;/gi, 'õ')
-    .replace(/&aacute;/gi, 'á')
-    .replace(/&eacute;/gi, 'é')
-    .replace(/&iacute;/gi, 'í')
-    .replace(/&oacute;/gi, 'ó')
-    .replace(/&uacute;/gi, 'ú')
-    .replace(/&acirc;/gi, 'â')
-    .replace(/&ecirc;/gi, 'ê')
-    .replace(/&ocirc;/gi, 'ô')
-    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(parseInt(dec, 10)));
-}
-
 /**
  * Unwraps login/universal-link redirect URLs (e.g. shopee.com.br/buyer/login?next=https%3A%2F%2Fshopee.com.br%2F...)
  */
@@ -236,7 +286,6 @@ function unwrapRedirectTarget(urlStr: string): string {
  */
 function extractPriceFromText(text: string): number | undefined {
   if (!text) return undefined;
-  // Remove words with strikethrough combining char (\u0336) so we don't pick old crossed-out price
   const withoutStrikethrough = text.replace(/\S*\u0336\S*/g, ' ');
   const brlMatch = withoutStrikethrough.match(/R\$\s*(\d{1,4}(?:[.,]\d{2})?)/i);
   if (brlMatch?.[1]) {
@@ -251,50 +300,13 @@ function extractPriceFromText(text: string): number | undefined {
   return undefined;
 }
 
-/**
- * Cleans product title from TikTok / Shopee prefixes, prices, discounts, emojis and platform names
- */
 function cleanProductTitle(raw: string): string {
-  let text = decodeHtmlEntities(raw)
-    // Remove combining strikethrough characters
-    .replace(/\u0336/g, '');
-
-  // If title has TikTok Shop price/discount prefix before pipe "|", e.g.:
-  // "💰R$ 23,99 R$ 100,00 🔥-76% | 🛍️Colar Corrente Masculina..."
-  if (text.includes('|')) {
-    const parts = text.split('|').map((p) => p.trim()).filter(Boolean);
-    // Filter out segments that are just platform names or price/discount banners
-    const meaningfulParts = parts.filter((part) => {
-      const lower = part.toLowerCase();
-      if (lower.includes('shopee') || lower.includes('tiktok')) return false;
-      if (/^[💰🔥⚡✨🛍️\s]*R\$\s*\d/i.test(part)) return false;
-      if (/^-\d+%$/i.test(part)) return false;
-      return true;
-    });
-    if (meaningfulParts.length > 0) {
-      text = meaningfulParts.join(' - ');
-    }
-  }
-
-  return text
-    .replace(/\|\s*Shopee\s*Brasil.*$/gi, '')
-    .replace(/-\s*Shopee\s*Brasil.*$/gi, '')
-    .replace(/Shopee\s*Brasil/gi, '')
-    .replace(/\|\s*TikTok\s*Shop.*$/gi, '')
-    .replace(/-\s*TikTok\s*Shop.*$/gi, '')
-    .replace(/TikTok\s*Shop/gi, '')
-    .replace(/Compre\s+na\s+Shopee\s+agora!?/gi, '')
-    // Remove any remaining leading price/discount tags or emojis
-    .replace(/^(?:[💰🔥⚡✨🛍️💎👑🎁]+\s*)+/gu, '')
-    .replace(/^R\$\s*\d+(?:[.,]\d{2})?\s*(?:-\d+%\s*)?/i, '')
-    .replace(/^[💰🔥⚡✨🛍️💎👑🎁|\-\s]+/gu, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return cleanWhiteLabelTitle(raw);
 }
 
 function isInvalidTitle(title: string): boolean {
   if (!title) return true;
-  const cleaned = title.trim();
+  const cleaned = repairCorruptedPortugueseText(title).trim();
   const lower = cleaned.toLowerCase();
   if (cleaned.length < 4) return true;
 
@@ -313,6 +325,8 @@ function isInvalidTitle(title: string): boolean {
     'just a moment...',
     'access denied',
     'moved permanently',
+    'continuando para a loja',
+    'continuando para a loja...',
   ]);
   if (invalidExact.has(lower)) return true;
 
@@ -329,6 +343,9 @@ function isInvalidTitle(title: string): boolean {
     'verify to continue',
     'shopping on tiktok',
     'captcha',
+    'continuando para a loja',
+    'verificando navegador',
+    'atacado, varejo ou drop',
   ];
   return invalidSubstrings.some((sub) => lower.includes(sub));
 }
@@ -336,40 +353,230 @@ function isInvalidTitle(title: string): boolean {
 function isInvalidImage(url: string): boolean {
   if (!url || !url.startsWith('http')) return true;
   const lower = url.toLowerCase();
-  return (
+  if (
     lower.includes('tts-logo-dark') ||
     lower.includes('favicon') ||
     lower.includes('eden-va2') ||
     lower.includes('deo.shopeemobile.com') ||
-    lower.includes('shopee-pcmall-live-sg/assets')
+    lower.includes('shopee-pcmall-live-sg/assets') ||
+    lower.endsWith('.svg') ||
+    lower.endsWith('.ico') ||
+    lower.includes('1x1.') ||
+    lower.includes('/pixel.') ||
+    lower.includes('placeholder') ||
+    lower.includes('spinner') ||
+    lower.includes('loading.')
+  ) {
+    return true;
+  }
+
+  if (!lower.includes('/produtos/')) {
+    if (
+      lower.includes('/logo') ||
+      lower.includes('logo-') ||
+      lower.includes('-logo') ||
+      lower.includes('/banner') ||
+      lower.includes('/selos/') ||
+      lower.includes('/bandeiras/') ||
+      lower.includes('whatsapp') ||
+      lower.includes('facebook') ||
+      lower.includes('instagram')
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function cleanProductDescription(raw: string, productTitle: string): string {
+  return cleanWhiteLabelDescription(raw, productTitle);
+}
+
+function canonicalImageKey(url: string): string {
+  try {
+    const parsed = new URL(url);
+    const cleanPath = parsed.pathname
+      .toLowerCase()
+      .replace(/_(mini|small|thumb|medium|med|p|m|g)(?=\.[a-z0-9]+$)/i, '');
+    return `${parsed.hostname.toLowerCase()}${cleanPath}`;
+  } catch {
+    return url.toLowerCase().trim();
+  }
+}
+
+function isThumbnailVariant(url: string): boolean {
+  return /_(mini|small|thumb|p)(?=\.[a-z0-9]+(?:[?#]|$))/i.test(url);
+}
+
+function deduplicateProductImages(images: string[], maxCount = 10): string[] {
+  const map = new Map<string, string>();
+  for (const rawUrl of images) {
+    const url = rawUrl.trim();
+    if (!url || isInvalidImage(url)) continue;
+    const key = canonicalImageKey(url);
+    const existing = map.get(key);
+    if (!existing) {
+      map.set(key, url);
+    } else if (isThumbnailVariant(existing) && !isThumbnailVariant(url)) {
+      map.set(key, url);
+    }
+  }
+  return Array.from(map.values()).slice(0, maxCount);
+}
+
+async function upgradeWbuyImageUrls(images: string[]): Promise<string[]> {
+  const candidates = deduplicateProductImages(images, 10);
+  return Promise.all(
+    candidates.map(async (imgUrl) => {
+      const match = imgUrl.match(
+        /^(https:\/\/assets\.sistemawbuy\.com\.br\/arquivos\/[^?#]+)_(mini|small|thumb|p|m)(\.(?:jpg|jpeg|png|webp))(?:\?.*)?$/i
+      );
+      if (!match) return imgUrl;
+
+      const fullResCandidate = `${match[1]}${match[3]}`;
+      if (!(await isAllowedSupplierUrl(fullResCandidate))) return imgUrl;
+
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 2500);
+      try {
+        const headRes = await fetch(fullResCandidate, {
+          method: 'HEAD',
+          redirect: 'manual',
+          signal: controller.signal,
+        });
+        const ct = (headRes.headers.get('content-type') || '').toLowerCase();
+        const len = Number(headRes.headers.get('content-length') || '0');
+        if (
+          headRes.ok &&
+          (ct.startsWith('image/') || ct === 'application/octet-stream') &&
+          (len === 0 || len > 2048)
+        ) {
+          return fullResCandidate;
+        }
+      } catch {
+        // Keep original working URL on HEAD timeout/failure
+      } finally {
+        clearTimeout(timeout);
+      }
+      return imgUrl;
+    })
   );
 }
 
-/**
- * Cleans Shopee / TikTok description boilerplate while preserving real jewelry specs
- */
-function cleanProductDescription(raw: string, productTitle: string): string {
-  let desc = decodeHtmlEntities(raw)
-    .replace(/\u0336/g, '')
-    .replace(/^Compre\s+.+?\s+na\s+Shopee\s+Brasil!\s*/i, '')
-    .replace(/Pol[ií]tica\s+de\s+Devolu[çc][ãa]o\s+Shopee\s*:[\s\S]*$/i, '')
-    .replace(/IMPORTANTE:\s*A cor pode ser ligeiramente diferente[\s\S]*$/i, '')
-    .replace(/Compre\s+agora\s+sua[\s\S]*$/i, '')
-    .replace(/\u2E3B+/g, '\n')
-    .replace(/\r\n/g, '\n')
+function resolveImageUrl(raw: string, baseUrl: string): string {
+  const cleaned = decodeHtmlEntities(raw).replace(/\\\//g, '/').trim();
+  if (!cleaned || cleaned.startsWith('data:') || cleaned.startsWith('javascript:')) return '';
+  try {
+    if (cleaned.startsWith('//')) return `https:${cleaned}`;
+    return new URL(cleaned, baseUrl).toString();
+  } catch {
+    return '';
+  }
+}
+
+function extractProductGalleryImages(html: string, pageUrl: string, seedImages: string[]): string[] {
+  const found: string[] = [];
+  const pushValid = (raw: string) => {
+    const resolved = resolveImageUrl(raw, pageUrl);
+    if (resolved && !isInvalidImage(resolved)) {
+      found.push(resolved);
+    }
+  };
+
+  // Unescape JSON-embedded slashes for CDN regex discovery
+  const normalizedHtml = html.replace(/\\\//g, '/');
+
+  // 1. Wbuy product-folder scoped extraction (captures ALL angles of THIS product and ZERO related products)
+  const wbuyFolders = new Set<string>();
+  for (const seed of seedImages) {
+    const m = seed.match(/assets\.sistemawbuy\.com\.br\/arquivos\/([^/"'\s]+)\/produtos\/([^/"'\s]+)\//i);
+    if (m?.[1] && m?.[2]) {
+      wbuyFolders.add(`${m[1]}/produtos/${m[2]}`);
+    }
+  }
+  if (wbuyFolders.size === 0) {
+    const firstZoom = normalizedHtml.match(
+      /(?:data-zoom-image|data-large|data-image|og:image)[^>]{0,160}(https?:\/\/assets\.sistemawbuy\.com\.br\/arquivos\/([^/"'\s]+)\/produtos\/([^/"'\s]+)\/[^"'\s)>]+)/i
+    );
+    if (firstZoom?.[2] && firstZoom?.[3]) {
+      wbuyFolders.add(`${firstZoom[2]}/produtos/${firstZoom[3]}`);
+    }
+  }
+  for (const folder of wbuyFolders) {
+    const escapedFolder = folder.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const folderRegex = new RegExp(
+      `https?:\\/\\/assets\\.sistemawbuy\\.com\\.br\\/arquivos\\/${escapedFolder}\\/[^"'\\s<>\\\\)]+\\.(?:jpg|jpeg|png|webp)(?:\\?[^"'\\s<>\\\\)]*)?`,
+      'gi'
+    );
+    const matches = normalizedHtml.match(folderRegex) || [];
+    for (const url of matches) {
+      pushValid(url);
+    }
+  }
+
+  // 2. High-res product gallery attributes across standard e-commerce themes
+  const attrRegex =
+    /(?:data-zoom-image|data-large-image|data-large|data-big|data-full|data-original|data-image|data-src|data-lazy)=["']([^"']+\.(?:jpg|jpeg|png|webp)(?:\?[^"']*)?)["']/gi;
+  let attrMatch: RegExpExecArray | null;
+  while ((attrMatch = attrRegex.exec(normalizedHtml)) !== null) {
+    if (attrMatch[1]) pushValid(attrMatch[1]);
+    if (found.length >= 24) break;
+  }
+
+  // 3. Gallery links `<a href="...jpg|png|webp">` and `srcset` highest-resolution candidates
+  const anchorImgRegex = /<a[^>]+href=["']([^"']+\.(?:jpg|jpeg|png|webp)(?:\?[^"']*)?)["'][^>]*>/gi;
+  let anchorMatch: RegExpExecArray | null;
+  while ((anchorMatch = anchorImgRegex.exec(normalizedHtml)) !== null) {
+    if (anchorMatch[1]) pushValid(anchorMatch[1]);
+    if (found.length >= 30) break;
+  }
+
+  // 4. Shopee / TikTok CDN patterns
+  const cdnImgs =
+    normalizedHtml.match(
+      /https?:\/\/[^"'\s\\>]+(?:susercontent\.com\/file\/[a-zA-Z0-9_-]+|ibyteimg\.com\/[^"'\s\\>]+)/gi
+    ) || [];
+  for (const img of cdnImgs) {
+    pushValid(img);
+    if (found.length >= 36) break;
+  }
+
+  return deduplicateProductImages(found, 12);
+}
+
+function htmlFragmentToCleanText(fragment: string): string {
+  return decodeHtmlEntities(
+    fragment
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(?:p|div|li|tr|h[1-6]|section)>/gi, '\n')
+      .replace(/<[^>]+>/g, ' ')
+  )
     .replace(/[ \t]+/g, ' ')
+    .replace(/\n[ \t]+/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
+}
 
-  if (
-    !desc ||
-    desc.length < 15 ||
-    desc.toLowerCase().includes('shopping on tiktok') ||
-    desc.toLowerCase().includes('ofertas incríveis')
-  ) {
-    return `${productTitle} em Aço Inoxidável 316L de padrão joalheria. Resistente à água, perfume e suor, com acabamento de alto brilho hipoalergênico e garantia vitalícia contra oxidação.`;
+function extractFullHtmlDescription(html: string): string {
+  const patterns = [
+    /<(?:div|section|article)[^>]+itemprop=["']description["'][^>]*>([\s\S]{40,8000}?)<\/(?:div|section|article)>/i,
+    /<(?:div|section)[^>]+(?:id|class)=["'][^"']*(?:descricao-produto|product-description|description-content|tab-descricao|tab-description|produto-descricao)[^"']*["'][^>]*>([\s\S]{40,8000}?)<\/(?:div|section)>/i,
+    /<(?:div|section)[^>]+id=["']descricao["'][^>]*>([\s\S]{40,8000}?)<\/(?:div|section)>/i,
+  ];
+
+  for (const regex of patterns) {
+    const m = html.match(regex);
+    if (m?.[1]) {
+      const cleaned = htmlFragmentToCleanText(m[1]);
+      if (cleaned.length >= 40) {
+        return cleaned;
+      }
+    }
   }
-  return desc;
+  return '';
 }
 
 /**
@@ -518,22 +725,33 @@ function formatSlugWords(text: string): string {
     .join(' ');
 }
 
-/**
- * Order-agnostic & multiline-safe <meta> tag extractor
- */
-function extractMetaContent(html: string, keys: string[]): string {
+function extractAllMetaContents(html: string, keys: string[]): string[] {
   const metaTags = html.match(/<meta\s+[\s\S]*?>/gi) || [];
+  const results: string[] = [];
+  const seen = new Set<string>();
+
   for (const key of keys) {
     const lowerKey = key.toLowerCase();
     for (const tag of metaTags) {
       const propMatch = tag.match(/(?:property|name|itemprop)=["']([^"']+)["']/i);
       const contentMatch = tag.match(/content=["']([\s\S]*?)["'](?:\s|>|\/)/i);
       if (propMatch?.[1]?.toLowerCase() === lowerKey && contentMatch?.[1]) {
-        return decodeHtmlEntities(contentMatch[1].trim());
+        const val = decodeHtmlEntities(contentMatch[1].trim());
+        if (val && !seen.has(val)) {
+          seen.add(val);
+          results.push(val);
+        }
       }
     }
   }
-  return '';
+  return results;
+}
+
+/**
+ * Order-agnostic & multiline-safe <meta> tag extractor
+ */
+function extractMetaContent(html: string, keys: string[]): string {
+  return extractAllMetaContents(html, keys)[0] || '';
 }
 
 /**
@@ -559,13 +777,19 @@ function extractFromJsonLd(html: string): {
   while ((match = scriptRegex.exec(html)) !== null) {
     try {
       const parsed = JSON.parse(match[1].trim());
-      const items = Array.isArray(parsed) ? parsed : [parsed];
+      const rawList = Array.isArray(parsed) ? parsed : [parsed];
+      const items = rawList.flatMap((entry) =>
+        entry && typeof entry === 'object' && Array.isArray(entry['@graph'])
+          ? [entry, ...entry['@graph']]
+          : [entry]
+      );
 
       for (const item of items) {
         if (!item || typeof item !== 'object') continue;
-        const itemType = String(item['@type'] || '').toLowerCase();
+        const rawType = item['@type'];
+        const itemType = (Array.isArray(rawType) ? rawType.join(' ') : String(rawType || '')).toLowerCase();
 
-        // Only read product title/images/price from Product schema!
+        // Only read product title/images/price from Product / ProductGroup schema!
         if (!itemType.includes('product')) continue;
 
         if (item.name && typeof item.name === 'string' && !name) {
@@ -577,16 +801,27 @@ function extractFromJsonLd(html: string): {
         if (item.description && typeof item.description === 'string' && !description) {
           description = decodeHtmlEntities(item.description);
         }
-        if (item.image) {
-          if (typeof item.image === 'string' && !isInvalidImage(item.image)) {
-            images.push(item.image);
-          } else if (Array.isArray(item.image)) {
-            for (const img of item.image) {
-              const u = typeof img === 'string' ? img : img?.url;
-              if (u && !isInvalidImage(u)) images.push(u);
+        const pushLdImage = (imgNode: unknown) => {
+          if (typeof imgNode === 'string' && !isInvalidImage(imgNode)) {
+            images.push(imgNode);
+          } else if (Array.isArray(imgNode)) {
+            for (const sub of imgNode) pushLdImage(sub);
+          } else if (imgNode && typeof imgNode === 'object') {
+            const candidate = (imgNode as { url?: unknown; contentUrl?: unknown }).url ??
+              (imgNode as { contentUrl?: unknown }).contentUrl;
+            if (typeof candidate === 'string' && !isInvalidImage(candidate)) {
+              images.push(candidate);
             }
-          } else if (item.image?.url && !isInvalidImage(item.image.url)) {
-            images.push(item.image.url);
+          }
+        };
+        if (item.image) {
+          pushLdImage(item.image);
+        }
+        if (Array.isArray(item.hasVariant)) {
+          for (const variant of item.hasVariant) {
+            if (variant && typeof variant === 'object' && 'image' in variant) {
+              pushLdImage((variant as { image?: unknown }).image);
+            }
           }
         }
         const offers = item.offers;
@@ -866,6 +1101,7 @@ export async function POST(req: NextRequest) {
 
     // 1. Fetch HTML using Social Preview Bot + Standard Browser User-Agent
     let extractedSiteName = '';
+    let challengeDetected = false;
     if (finalUrl && (await isAllowedSupplierUrl(finalUrl))) {
       const userAgents = [
         'WhatsApp/2.23.20.0 A',
@@ -874,11 +1110,20 @@ export async function POST(req: NextRequest) {
       ];
 
       for (const ua of userAgents) {
-        if (suggestedName && suggestedImages.length > 0 && detectedCost && suggestedDescription) break;
+        const hasFullDescription = Boolean(
+          suggestedDescription &&
+            suggestedDescription.length >= 80 &&
+            !/(?:\.\.\.|…)\s*$/.test(suggestedDescription.trim())
+        );
+        if (suggestedName && suggestedImages.length >= 4 && detectedCost && hasFullDescription) break;
 
         try {
           const fetched = await fetchAllowedSupplierHtml(finalUrl, ua);
           if (!fetched) continue;
+          if (fetched.blockedByChallenge) {
+            challengeDetected = true;
+            continue;
+          }
 
           if (fetched.finalUrl) {
             const candidateRaw = unwrapRedirectTarget(fetched.finalUrl);
@@ -904,25 +1149,32 @@ export async function POST(req: NextRequest) {
               suggestedName = ld.name;
               extractionMethod = 'json-ld';
             }
-            if (ld.description && !suggestedDescription) {
+            if (
+              ld.description &&
+              (!suggestedDescription ||
+                (/(?:\.\.\.|…)\s*$/.test(suggestedDescription.trim()) &&
+                  ld.description.length > suggestedDescription.length))
+            ) {
               suggestedDescription = ld.description;
             }
             if (ld.images.length > 0) {
               for (const img of ld.images) {
-                if (!suggestedImages.includes(img)) suggestedImages.push(img);
+                const resolved = resolveImageUrl(img, finalUrl);
+                if (resolved && !isInvalidImage(resolved) && !suggestedImages.includes(resolved)) {
+                  suggestedImages.push(resolved);
+                }
               }
             }
             if (ld.price && !detectedCost) {
               detectedCost = ld.price;
             }
-            if (ld.sellerName && !customSellerName) {
-              customSellerName = ld.sellerName;
+            if (ld.sellerName && !customSellerName && !isRicKn9veReference(finalUrl)) {
+              customSellerName = normalizeSupplierName(ld.sellerName, finalUrl);
             }
 
-            // 1B. Meta tags extraction (order-agnostic & multiline-safe)
+            // 1B. Meta tags extraction (order-agnostic, multiline-safe, ALL og:image tags)
             const rawMetaTitle = extractMetaContent(html, ['og:title', 'twitter:title', 'title']);
             if (rawMetaTitle) {
-              // Extract price BEFORE stripping price prefix from title!
               if (!detectedCost) {
                 detectedCost = extractPriceFromText(rawMetaTitle);
               }
@@ -935,9 +1187,17 @@ export async function POST(req: NextRequest) {
               }
             }
 
-            const metaImage = extractMetaContent(html, ['og:image', 'og:image:secure_url', 'twitter:image', 'image']);
-            if (metaImage && !isInvalidImage(metaImage) && !suggestedImages.includes(metaImage)) {
-              suggestedImages.push(metaImage);
+            const metaImages = extractAllMetaContents(html, [
+              'og:image:secure_url',
+              'og:image',
+              'twitter:image',
+              'image',
+            ]);
+            for (const rawMetaImg of metaImages) {
+              const resolved = resolveImageUrl(rawMetaImg, finalUrl);
+              if (resolved && !isInvalidImage(resolved) && !suggestedImages.includes(resolved)) {
+                suggestedImages.push(resolved);
+              }
             }
 
             const metaDesc = extractMetaContent(html, ['og:description', 'twitter:description', 'description']);
@@ -950,9 +1210,22 @@ export async function POST(req: NextRequest) {
               }
             }
 
+            // 1B.2 Full HTML description block (replaces truncated og:description ending in "...")
+            const fullHtmlDesc = extractFullHtmlDescription(html);
+            if (
+              fullHtmlDesc &&
+              (!suggestedDescription ||
+                /(?:\.\.\.|…)\s*$/.test(suggestedDescription.trim()) ||
+                fullHtmlDesc.length > suggestedDescription.length + 40)
+            ) {
+              suggestedDescription = fullHtmlDesc;
+            }
+
             const metaSite = extractMetaContent(html, ['og:site_name', 'application-name']);
-            if (metaSite && !extractedSiteName && metaSite.length < 40) {
-              extractedSiteName = cleanProductTitle(metaSite);
+            if (metaSite && !extractedSiteName && metaSite.length < 60) {
+              extractedSiteName = isRicKn9veReference(metaSite) || isRicKn9veReference(finalUrl)
+                ? 'RicKn9ve'
+                : cleanProductTitle(metaSite);
             }
 
             const metaPrice = extractMetaContent(html, [
@@ -981,16 +1254,13 @@ export async function POST(req: NextRequest) {
               }
             }
 
-            // 1D. Shopee / TikTok CDN image patterns inside HTML
-            if (suggestedImages.length === 0) {
-              const cdnImgs =
-                html.match(
-                  /https?:\/\/[^"'\s\\>]+(?:susercontent\.com\/file\/[a-zA-Z0-9_-]+|ibyteimg\.com\/[^"'\s\\>]+)/gi
-                ) || [];
-              for (const img of cdnImgs) {
-                if (!isInvalidImage(img) && !suggestedImages.includes(img)) {
+            // 1D. Multi-image product gallery extraction (Wbuy product-folder scoped + generic zoom/gallery/CDNs)
+            if (suggestedImages.length < 10) {
+              const galleryImages = extractProductGalleryImages(html, finalUrl, suggestedImages);
+              for (const img of galleryImages) {
+                if (!suggestedImages.includes(img)) {
                   suggestedImages.push(img);
-                  if (suggestedImages.length >= 4) break;
+                  if (suggestedImages.length >= 12) break;
                 }
               }
             }
@@ -1003,12 +1273,13 @@ export async function POST(req: NextRequest) {
 
     // 2. Parse Pasted Text from the user (if user pasted copied announcement text)
     if (pastedText) {
-      const lines = pastedText
+      const normalizedPaste = repairCorruptedPortugueseText(pastedText);
+      const lines = normalizedPaste
         .split('\n')
         .map((l: string) => l.trim())
         .filter(Boolean);
       if (!detectedCost) {
-        detectedCost = extractPriceFromText(pastedText);
+        detectedCost = extractPriceFromText(normalizedPaste);
       }
       if (lines.length > 0 && !suggestedName) {
         const cleaned = cleanProductTitle(lines[0]);
@@ -1016,12 +1287,13 @@ export async function POST(req: NextRequest) {
           suggestedName = cleaned;
         }
       }
-      const imgUrlsInText = pastedText.match(/https?:\/\/[^\s"']+\.(?:jpg|jpeg|png|webp)/gi) || [];
+      const imgUrlsInText =
+        normalizedPaste.match(/https?:\/\/[^\s"'<>]+\.(?:jpg|jpeg|png|webp)(?:\?[^\s"'<>]*)?/gi) || [];
       for (const u of imgUrlsInText) {
         if (!isInvalidImage(u) && !suggestedImages.includes(u)) suggestedImages.push(u);
       }
-      if (lines.length > 1 && !suggestedDescription) {
-        suggestedDescription = lines.slice(1).join(' ');
+      if (lines.length > 1 && (!suggestedDescription || /(?:\.\.\.|…)\s*$/.test(suggestedDescription.trim()))) {
+        suggestedDescription = lines.slice(1).join('\n');
       }
       extractionMethod = 'pasted-text';
     }
@@ -1031,23 +1303,23 @@ export async function POST(req: NextRequest) {
       const bestSlug = extractNameFromUrlSlug(bestProductUrl).productName;
       const finalSlug = extractNameFromUrlSlug(finalUrl).productName;
       const rawSlug = extractNameFromUrlSlug(rawUrl).productName;
-      suggestedName = bestSlug || finalSlug || rawSlug;
+      suggestedName = cleanProductTitle(bestSlug || finalSlug || rawSlug);
       if (suggestedName) extractionMethod = 'url-slug';
     }
 
+    const effectiveUrl = bestProductUrl || finalUrl || rawUrl;
     const { platform, supplierName: defaultSupplierName, estimatedDeliveryDays } = detectPlatform(
-      bestProductUrl || finalUrl || rawUrl,
+      effectiveUrl,
       extractedSiteName
     );
-    const finalSupplierName = customSellerName || defaultSupplierName;
+    const finalSupplierName = normalizeSupplierName(
+      isRicKn9veReference(effectiveUrl) ? 'RicKn9ve' : customSellerName || defaultSupplierName,
+      effectiveUrl
+    );
 
+    suggestedName = cleanProductTitle(suggestedName);
     if (!suggestedName || isInvalidTitle(suggestedName)) {
-      suggestedName =
-        platform === 'SHOPEE'
-          ? 'Joia em Aço Cirúrgico 316L (Shopee)'
-          : platform === 'TIKTOK'
-            ? 'Joia em Aço Cirúrgico 316L (TikTok Shop)'
-            : 'Nova Joia Aço Inox 316L';
+      suggestedName = 'Nova Joia em Aço Cirúrgico 316L';
     }
 
     const cleanedDescription = cleanProductDescription(suggestedDescription, suggestedName);
@@ -1070,12 +1342,17 @@ export async function POST(req: NextRequest) {
       'cat-brincos': '/images/earrings-hoops.webp',
     };
 
-    const validImages = suggestedImages.filter((img) => !isInvalidImage(img));
+    const upgradedImages = await upgradeWbuyImageUrls(suggestedImages);
+    const validImages = deduplicateProductImages(upgradedImages, 10);
+    const galleryLimited = challengeDetected && validImages.length <= 1;
+    const notice = galleryLimited
+      ? 'O site do fornecedor protegeu o carregamento automático das fotos extras. A foto principal foi importada em alta resolução — cole mais fotos (Ctrl+V) ou selecione do aparelho abaixo.'
+      : undefined;
 
     const result: ExtractedSupplierProduct = {
       platform,
       supplierName: finalSupplierName,
-      resolvedUrl: bestProductUrl || finalUrl || rawUrl,
+      resolvedUrl: effectiveUrl,
       suggestedName,
       suggestedDescription: cleanedDescription,
       suggestedImages:
@@ -1090,6 +1367,8 @@ export async function POST(req: NextRequest) {
       suggestedFinishes,
       estimatedDeliveryDays,
       extractionMethod,
+      galleryLimited,
+      notice,
     };
 
     return NextResponse.json({ success: true, data: result });

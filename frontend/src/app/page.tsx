@@ -1,13 +1,13 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
 import { fetchProducts } from '@/lib/api';
 import { ProductCard } from '@/components/product/product-card';
 import { HeroRotatingBanner } from '@/components/home/hero-banners';
+import { AtelierManifesto } from '@/components/home/atelier-manifesto';
 import { CategoryIcon, CategoryIconName } from '@/components/home/category-icons';
 import { FaqSection } from '@/components/seo/faq-section';
-import { EDITORIAL_HAND_BLUR_DATA_URL } from '@/lib/media-placeholders';
+import { ATELIER_MANIFESTO_BLUR_DATA_URL } from '@/lib/media-placeholders';
 import { ArrowRight } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
@@ -190,48 +190,7 @@ export default async function HomePage() {
       </section>
 
       {/* 5. Manifesto & Artesania EVORAH */}
-      <section className="offscreen-section w-full bg-[#000000] text-white border-b border-white/10 py-16 sm:py-24 px-6 sm:px-10 lg:px-12 overflow-hidden">
-        <div className="max-w-[1380px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
-          <div className="lg:col-span-6 relative aspect-[16/11] bg-white/5 border border-white/10 overflow-hidden">
-            <Image
-              src="/images/editorial-hand.webp"
-              alt="Detalhe de joias artesanais EVORAH em Aço Cirúrgico 316L e Prata 925"
-              fill
-              placeholder="blur"
-              blurDataURL={EDITORIAL_HAND_BLUR_DATA_URL}
-              sizes="(max-width: 1024px) 100vw, 680px"
-              className="object-cover object-center"
-            />
-          </div>
-
-          <div className="lg:col-span-6 flex flex-col items-start">
-            <span className="text-[10px] font-semibold text-brand-gold tracking-[0.22em] uppercase mb-4">
-              Atelier EVORAH Experience
-            </span>
-            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight text-white leading-[1.12] mb-6">
-              O brilho que resiste ao tempo e aos elementos.
-            </h2>
-            <p className="text-sm text-white/70 font-light leading-relaxed max-w-[48ch] mb-8">
-              Cada elo e cada face de nossas peças são concebidos para acompanhar seu ritmo diário. No mar, no treino ou nos momentos marcantes, a EVORAH entrega pureza estrutural e durabilidade inalterável.
-            </p>
-            <div className="flex flex-wrap items-center gap-3">
-              <Link
-                href="/produtos"
-                className="h-11 px-7 bg-brand-gold text-[#0A0A0A] hover:bg-white inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors"
-              >
-                <span>Conhecer a coleção</span>
-                <ArrowRight className="w-3.5 h-3.5 stroke-[1.75]" />
-              </Link>
-              <Link
-                href="/monte-seu-kit"
-                className="h-11 px-6 border border-white/25 text-white hover:border-brand-gold hover:text-brand-gold inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors"
-              >
-                <span>Monte seu Kit</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <AtelierManifesto blurDataURL={ATELIER_MANIFESTO_BLUR_DATA_URL} />
 
       {/* 6. Lançamentos */}
       <section className="offscreen-section py-14 sm:py-20 px-6 sm:px-10 lg:px-12 bg-white">

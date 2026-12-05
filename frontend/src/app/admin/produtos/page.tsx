@@ -15,9 +15,14 @@ import {
 } from '@/lib/api';
 import {
   getStoredSuppliers,
+  inferSupplierNameFromUrl,
   resolveSupplierPreset,
   SUPPLIER_PLATFORM_META,
 } from '@/lib/suppliers';
+import {
+  cleanWhiteLabelDescription,
+  cleanWhiteLabelTitle,
+} from '@/lib/catalog-sanitizer';
 import { Category, Product, FinishType, Supplier, SupplierPlatform } from '@/types';
 import {
   Package,
@@ -31,6 +36,7 @@ import {
   Image as ImageIcon,
   Trash2,
   Upload,
+  Star,
 } from 'lucide-react';
 import { AdminModal } from '@/components/admin/admin-modal';
 
@@ -208,13 +214,13 @@ function SupplierBindingFields({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div>
           <label className="text-[11px] text-brand-textMuted block mb-1">
-            Nome do Fornecedor / Loja
+            Nome do Fornecedor / Loja (uso interno)
           </label>
           <input
             type="text"
             value={supplierName}
             onChange={(e) => onSupplierNameChange(e.target.value)}
-            placeholder="Ex: Atacado Inox SP, Mercado Livre..."
+            placeholder="Ex: RicKn9ve, Atacado Inox SP..."
             className="w-full h-11 sm:h-9 bg-white border border-brand-border rounded-sm px-2.5 text-base sm:text-xs text-brand-text focus:border-brand-text outline-none"
           />
         </div>
@@ -226,11 +232,158 @@ function SupplierBindingFields({
             type="text"
             value={deliveryDays}
             onChange={(e) => onDeliveryDaysChange(e.target.value)}
-            placeholder="Ex: 3 a 7 dias úteis"
+            placeholder="Ex: 2 a 5 dias úteis"
             className="w-full h-11 sm:h-9 bg-white border border-brand-border rounded-sm px-2.5 text-base sm:text-xs text-brand-text focus:border-brand-text outline-none"
           />
         </div>
       </div>
+    </div>
+  );
+}
+
+function ProductGalleryEditor({
+  images,
+  onChange,
+  onUploadFiles,
+  label = 'Fotos do Produto',
+}: {
+  images: string[];
+  onChange: (next: string[]) => void;
+  onUploadFiles: (files: FileList | null) => void;
+  label?: string;
+}) {
+  const validImages = images.map((u) => u.trim()).filter(Boolean);
+
+  const handleSetCover = (idx: number) => {
+    if (idx <= 0 || idx >= validImages.length) return;
+    const selected = validImages[idx];
+    onChange([selected, ...validImages.filter((_, i) => i !== idx)]);
+  };
+
+  const handleRemove = (idx: number) => {
+    onChange(validImages.filter((_, i) => i !== idx));
+  };
+
+  const handlePasteMedia = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    const items = e.clipboardData?.items;
+    if (items && items.length > 0) {
+      const imageFiles: File[] = [];
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        if (item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (file) imageFiles.push(file);
+        }
+      }
+      if (imageFiles.length > 0) {
+        e.preventDefault();
+        Promise.all(
+          imageFiles.map(
+            (file) =>
+              new Promise<string>((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+                reader.onerror = () => resolve('');
+                reader.readAsDataURL(file);
+              })
+          )
+        ).then((dataUrls) => {
+          const loaded = dataUrls.filter(Boolean);
+          if (loaded.length === 0) return;
+          onChange([
+            ...validImages.filter((u) => u !== '/images/chain-grumet.webp'),
+            ...loaded,
+          ]);
+        });
+        return;
+      }
+    }
+
+    const pastedText = e.clipboardData?.getData('text') || '';
+    const pastedUrls = pastedText.match(/https?:\/\/[^\s"'<>]+\.(?:jpg|jpeg|png|webp)(?:\?[^\s"'<>]*)?/gi);
+    if (pastedUrls && pastedUrls.length > 0 && e.target instanceof HTMLElement && e.target.tagName !== 'TEXTAREA') {
+      e.preventDefault();
+      const merged = Array.from(new Set([...validImages, ...pastedUrls]));
+      onChange(merged);
+    }
+  };
+
+  return (
+    <div onPaste={handlePasteMedia} className="space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label className="text-xs font-medium text-brand-text block">
+          {label} ({validImages.length})
+        </label>
+        <span className="text-[10px] text-brand-textMuted">
+          Aceita várias fotos ou colar imagem (Ctrl+V)
+        </span>
+      </div>
+
+      {validImages.length > 0 && (
+        <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
+          {validImages.map((imgUrl, idx) => (
+            <div
+              key={`${imgUrl.slice(0, 60)}-${idx}`}
+              className="relative aspect-[4/5] border border-brand-border bg-brand-background overflow-hidden group rounded-sm"
+            >
+              <img
+                src={imgUrl}
+                alt={`Foto ${idx + 1}`}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
+              {idx === 0 ? (
+                <span className="absolute bottom-1 left-1 px-1.5 py-0.5 bg-[#0A0A0A]/90 text-white text-[9px] font-semibold uppercase tracking-wider">
+                  Capa
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleSetCover(idx)}
+                  className="absolute bottom-1 left-1 px-1.5 py-0.5 bg-white/95 hover:bg-[#0A0A0A] hover:text-white text-[#0A0A0A] border border-brand-border text-[9px] font-semibold uppercase tracking-wider flex items-center gap-0.5 transition-colors"
+                  title="Definir como foto principal"
+                >
+                  <Star className="w-2.5 h-2.5" />
+                  <span>Capa</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => handleRemove(idx)}
+                className="absolute top-1 right-1 w-6 h-6 sm:w-5 sm:h-5 bg-black/80 text-white flex items-center justify-center text-xs opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                aria-label="Remover foto"
+              >
+                ×
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="h-10 sm:h-8 px-3.5 sm:px-3 rounded-sm bg-brand-background hover:bg-brand-elevated border border-brand-border text-brand-text text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors">
+          <Upload className="w-3.5 h-3.5" />
+          <span>Adicionar fotos do aparelho</span>
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            className="hidden"
+            onChange={(e) => {
+              onUploadFiles(e.target.files);
+              e.target.value = '';
+            }}
+          />
+        </label>
+      </div>
+
+      <textarea
+        rows={3}
+        value={images.join('\n')}
+        onChange={(e) => onChange(e.target.value.split('\n'))}
+        placeholder="Cole um ou mais links de fotos (1 por linha) ou pressione Ctrl+V com uma imagem copiada..."
+        className="w-full bg-white border border-brand-border rounded-sm p-2.5 text-base sm:text-xs text-brand-text font-mono focus:border-brand-text outline-none"
+      />
     </div>
   );
 }
@@ -254,10 +407,10 @@ export default function AdminProdutosPage() {
   const [showPasteHelper, setShowPasteHelper] = useState(false);
 
   // Modal de Importação (Novo Produto)
-  const [importSupplierId, setImportSupplierId] = useState('');
+  const [importSupplierId, setImportSupplierId] = useState('sup-rickn9ve');
   const [importUrl, setImportUrl] = useState('');
   const [importPlatform, setImportPlatform] = useState<SupplierPlatform>('DIRECT');
-  const [importSupplierName, setImportSupplierName] = useState('Fornecedor Parceiro');
+  const [importSupplierName, setImportSupplierName] = useState('RicKn9ve');
   const [importName, setImportName] = useState('');
   const [importDescription, setImportDescription] = useState('');
   const [importCategory, setImportCategory] = useState('cat-correntes');
@@ -266,7 +419,7 @@ export default function AdminProdutosPage() {
   const [importIsFeatured, setImportIsFeatured] = useState(true);
   const [importCost, setImportCost] = useState('');
   const [importSalePrice, setImportSalePrice] = useState('');
-  const [importDeliveryDays, setImportDeliveryDays] = useState('4 a 8 dias úteis');
+  const [importDeliveryDays, setImportDeliveryDays] = useState('2 a 5 dias úteis');
   const [importImages, setImportImages] = useState<string[]>([]);
   const [importFinishes, setImportFinishes] = useState<FinishType[]>(['silver', 'gold', 'black']);
   const [importSizes, setImportSizes] = useState('');
@@ -285,7 +438,8 @@ export default function AdminProdutosPage() {
   const [supplierCost, setSupplierCost] = useState<string>('');
   const [salePrice, setSalePrice] = useState<string>('');
   const [deliveryDays, setDeliveryDays] = useState('');
-  const [editImagesText, setEditImagesText] = useState('');
+  const [editImages, setEditImages] = useState<string[]>([]);
+  const [reimportingEdit, setReimportingEdit] = useState(false);
   const [saving, setSaving] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -342,15 +496,19 @@ export default function AdminProdutosPage() {
       reader.onload = () => {
         const result = reader.result as string;
         if (!result) return;
+        const appendImage = (prev: string[]) => {
+          const clean = prev.filter(
+            (u) =>
+              u.trim() &&
+              u !== '/images/chain-grumet.webp' &&
+              !u.includes('images.unsplash.com/photo-1599643478518-a784e5dc4c8f')
+          );
+          return [...clean, result];
+        };
         if (target === 'import') {
-          setImportImages((prev) => {
-            const clean = prev.filter(
-              (u) => u.trim() && u !== '/images/chain-grumet.webp' && !u.includes('images.unsplash.com/photo-1599643478518-a784e5dc4c8f')
-            );
-            return [...clean, result];
-          });
+          setImportImages(appendImage);
         } else {
-          setEditImagesText((prev) => (prev.trim() ? `${prev.trim()}\n${result}` : result));
+          setEditImages(appendImage);
         }
       };
       reader.readAsDataURL(file);
@@ -369,8 +527,12 @@ export default function AdminProdutosPage() {
     const detected = detectSupplierPlatform(cleanUrl);
     setImportPlatform(detected);
     const preset = resolveSupplierPreset(detected);
-    setImportSupplierName(preset.defaultSupplierName);
+    const inferredName = cleanUrl ? inferSupplierNameFromUrl(cleanUrl) : preset.defaultSupplierName;
+    setImportSupplierName(inferredName);
     setImportDeliveryDays(preset.defaultDeliveryDays);
+    if (inferredName === 'RicKn9ve') {
+      setImportSupplierId('sup-rickn9ve');
+    }
 
     try {
       const res = await fetch('/api/suppliers/extract', {
@@ -385,6 +547,7 @@ export default function AdminProdutosPage() {
         if (ext) {
           setImportPlatform(ext.platform);
           setImportSupplierName(ext.supplierName);
+          if (ext.supplierName === 'RicKn9ve') setImportSupplierId('sup-rickn9ve');
           if (ext.resolvedUrl) setImportUrl(ext.resolvedUrl);
           if (ext.suggestedName) setImportName(ext.suggestedName);
           if (ext.suggestedDescription) setImportDescription(ext.suggestedDescription);
@@ -402,13 +565,16 @@ export default function AdminProdutosPage() {
             setImportImages(ext.suggestedImages);
           }
 
-          if (ext.priceDetected) {
+          const imgCount = Array.isArray(ext.suggestedImages) ? ext.suggestedImages.length : 0;
+          if (ext.notice) {
+            setExtractionFeedback(ext.notice);
+          } else if (ext.priceDetected) {
             setExtractionFeedback(
-              'Foto, descrição, tamanhos e valores carregados do anúncio. Revise antes de salvar.'
+              `${imgCount > 1 ? `${imgCount} fotos em alta resolução` : 'Foto'}, título e descrição ajustados sem menção ao fornecedor. Revise antes de salvar.`
             );
           } else {
             setExtractionFeedback(
-              'Foto e dados iniciais carregados do link. Informe o Custo real abaixo ou cole o texto do anúncio.'
+              `${imgCount > 1 ? `${imgCount} fotos` : 'Foto'} e dados iniciais carregados do link. Informe o Custo real abaixo ou cole o texto do anúncio.`
             );
           }
         }
@@ -433,7 +599,7 @@ export default function AdminProdutosPage() {
     if (lines.length > 0 && !importName.trim()) {
       const titleLine = lines.find((l) => !/^R\$\s*\d/.test(l) && l.length > 5);
       if (titleLine) {
-        setImportName(titleLine.slice(0, 110));
+        setImportName(cleanWhiteLabelTitle(titleLine).slice(0, 110));
       }
     }
 
@@ -444,8 +610,13 @@ export default function AdminProdutosPage() {
         .join('\n')
         .trim();
       if (descText.length >= 15) {
-        setImportDescription(descText);
+        setImportDescription(cleanWhiteLabelDescription(descText, importName || lines[0] || 'Joia EVORAH'));
       }
+    }
+
+    const imgUrls = text.match(/https?:\/\/[^\s"'<>]+\.(?:jpg|jpeg|png|webp)(?:\?[^\s"'<>]*)?/gi);
+    if (imgUrls && imgUrls.length > 0) {
+      setImportImages((prev) => Array.from(new Set([...prev.filter((u) => u.trim()), ...imgUrls])));
     }
 
     const priceMatch = text.match(/(?:R\$\s*)?(\d{1,4}(?:[.,]\d{2}))/i);
@@ -524,10 +695,10 @@ export default function AdminProdutosPage() {
       showToast(`Produto "${created.name}" cadastrado.`);
 
       // Reset
-      setImportSupplierId('');
+      setImportSupplierId('sup-rickn9ve');
       setImportPlatform('DIRECT');
-      setImportSupplierName('Fornecedor Parceiro');
-      setImportDeliveryDays('4 a 8 dias úteis');
+      setImportSupplierName('RicKn9ve');
+      setImportDeliveryDays('2 a 5 dias úteis');
       setImportName('');
       setImportDescription('');
       setImportUrl('');
@@ -561,12 +732,59 @@ export default function AdminProdutosPage() {
     setEditIsNew(Boolean(p.isNew));
     setEditIsFeatured(Boolean(p.isFeatured));
     setEditSupplierId(matchedSup?.id || '');
-    setSupplierName(p.supplierName || 'Fornecedor Parceiro');
+    setSupplierName(p.supplierName || 'RicKn9ve');
     setSupplierUrl(p.supplierUrl || '');
     setSupplierCost(p.supplierCost ? p.supplierCost.toFixed(2) : '25.00');
     setSalePrice((p.promotionalPrice || p.price).toFixed(2));
-    setDeliveryDays(p.estimatedDeliveryDays || '4 a 8 dias úteis');
-    setEditImagesText(p.images?.join('\n') || '');
+    setDeliveryDays(p.estimatedDeliveryDays || '2 a 5 dias úteis');
+    setEditImages(p.images?.filter(Boolean) || []);
+  };
+
+  const handleCleanEditTexts = () => {
+    const cleanedTitle = cleanWhiteLabelTitle(editProductName) || editProductName.trim();
+    setEditProductName(cleanedTitle);
+    setEditDescription(cleanWhiteLabelDescription(editDescription, cleanedTitle));
+    showToast('Título e descrição ajustados sem menção ao fornecedor.');
+  };
+
+  const handleReimportEditFromUrl = async () => {
+    const url = supplierUrl.trim();
+    if (!url) {
+      handleCleanEditTexts();
+      return;
+    }
+    setReimportingEdit(true);
+    try {
+      const res = await fetch('/api/suppliers/extract', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const ext = json.data;
+        if (ext) {
+          if (ext.suggestedName) setEditProductName(ext.suggestedName);
+          if (ext.suggestedDescription) setEditDescription(ext.suggestedDescription);
+          if (ext.supplierName) setSupplierName(ext.supplierName);
+          if (Array.isArray(ext.suggestedImages) && ext.suggestedImages.length > 0) {
+            setEditImages((prev) =>
+              Array.from(
+                new Set([
+                  ...ext.suggestedImages,
+                  ...prev.filter((u) => u.trim() && !u.includes('_mini.')),
+                ])
+              )
+            );
+          }
+          showToast(ext.notice || 'Fotos e textos reimportados com sucesso.');
+        }
+      }
+    } catch {
+      handleCleanEditTexts();
+    } finally {
+      setReimportingEdit(false);
+    }
   };
 
   const handlePickEditSupplier = (supplierId: string) => {
@@ -588,10 +806,7 @@ export default function AdminProdutosPage() {
     try {
       const costNum = parseCurrencyInput(supplierCost, 25);
       const priceNum = parseCurrencyInput(salePrice, selectedProduct.price);
-      const imgList = editImagesText
-        .split('\n')
-        .map((s) => s.trim())
-        .filter(Boolean);
+      const imgList = editImages.map((s) => s.trim()).filter(Boolean);
 
       const persisted = await updateProductSupplier(selectedProduct.id, {
         name: editProductName.trim() || undefined,
@@ -752,7 +967,7 @@ export default function AdminProdutosPage() {
                     void handleExtractFromUrl(pasted);
                   }
                 }}
-                placeholder="Cole o link do produto (ML, Shopee, AliExpress, TikTok...)"
+                placeholder="Cole o link do produto (RicKn9ve, Shopee, ML, AliExpress...)"
                 className="w-full h-11 sm:h-10 pl-9 pr-3 rounded-sm bg-brand-background border border-brand-border text-base sm:text-xs text-brand-text placeholder:text-brand-textMuted focus:border-brand-text outline-none"
               />
             </div>
@@ -1178,63 +1393,12 @@ export default function AdminProdutosPage() {
             </div>
           </div>
 
-          <div>
-            <label className="text-xs font-medium text-brand-text block mb-1">
-              Fotos do Produto (prévia automática + links ou arquivo)
-            </label>
-
-            {importImages.filter((u) => u.trim()).length > 0 && (
-              <div className="flex flex-wrap gap-2.5 mb-2.5">
-                {importImages
-                  .map((u) => u.trim())
-                  .filter(Boolean)
-                  .map((imgUrl, idx) => (
-                    <div
-                      key={`${imgUrl}-${idx}`}
-                      className="relative w-16 h-20 border border-brand-border bg-brand-background overflow-hidden group"
-                    >
-                      <img
-                        src={imgUrl}
-                        alt={`Prévia ${idx + 1}`}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover"
-                      />
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setImportImages((prev) => prev.filter((_, i) => i !== idx))
-                        }
-                        className="absolute top-0.5 right-0.5 w-6 h-6 sm:w-5 sm:h-5 bg-black/80 text-white flex items-center justify-center text-xs opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
-                        aria-label="Remover foto"
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
-              </div>
-            )}
-
-            <div className="flex items-center gap-2 mb-2">
-              <label className="h-10 sm:h-8 px-3.5 sm:px-3 rounded-sm bg-brand-background hover:bg-brand-elevated border border-brand-border text-brand-text text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors">
-                <Upload className="w-3.5 h-3.5" />
-                <span>Carregar arquivo</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  className="hidden"
-                  onChange={(e) => handleFileUpload(e.target.files, 'import')}
-                />
-              </label>
-            </div>
-            <textarea
-              rows={2}
-              value={importImages.join('\n')}
-              onChange={(e) => setImportImages(e.target.value.split('\n'))}
-              placeholder="https://..."
-              className="w-full bg-white border border-brand-border rounded-sm p-2.5 text-base sm:text-xs text-brand-text font-mono focus:border-brand-text outline-none"
-            />
-          </div>
+          <ProductGalleryEditor
+            images={importImages}
+            onChange={setImportImages}
+            onUploadFiles={(files) => handleFileUpload(files, 'import')}
+            label="Fotos do Produto"
+          />
         </form>
       </AdminModal>
 
@@ -1267,9 +1431,18 @@ export default function AdminProdutosPage() {
       >
         <form id="admin-edit-product-form" onSubmit={handleSave} className="space-y-4">
           <div>
-            <label className="text-xs font-medium text-brand-text block mb-1">
-              Nome do Produto
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <label className="text-xs font-medium text-brand-text block">
+                Nome do Produto
+              </label>
+              <button
+                type="button"
+                onClick={handleCleanEditTexts}
+                className="text-[11px] font-medium text-brand-textMuted hover:text-brand-text underline underline-offset-2"
+              >
+                Limpar fornecedor e acentos
+              </button>
+            </div>
             <input
               type="text"
               value={editProductName}
@@ -1317,13 +1490,24 @@ export default function AdminProdutosPage() {
             <label className="text-xs font-medium text-brand-text block mb-1">
               Link do Produto / Fornecedor (opcional)
             </label>
-            <input
-              type="url"
-              value={supplierUrl}
-              onChange={(e) => setSupplierUrl(e.target.value)}
-              placeholder="https://... (opcional para fornecedor direto)"
-              className="w-full h-11 sm:h-10 bg-white border border-brand-border rounded-sm px-3 text-base sm:text-xs text-brand-text focus:border-brand-text outline-none"
-            />
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="url"
+                value={supplierUrl}
+                onChange={(e) => setSupplierUrl(e.target.value)}
+                placeholder="https://www.rik9shop.com.br/..."
+                className="flex-1 min-w-0 h-11 sm:h-10 bg-white border border-brand-border rounded-sm px-3 text-base sm:text-xs text-brand-text focus:border-brand-text outline-none"
+              />
+              <button
+                type="button"
+                disabled={reimportingEdit || !supplierUrl.trim()}
+                onClick={() => void handleReimportEditFromUrl()}
+                className="h-11 sm:h-10 px-3.5 rounded-sm border border-brand-border bg-brand-background hover:bg-brand-elevated text-xs font-semibold text-brand-text flex items-center justify-center gap-1.5 shrink-0 transition-colors disabled:opacity-50"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${reimportingEdit ? 'animate-spin' : ''}`} />
+                <span>{reimportingEdit ? 'Buscando...' : 'Reimportar'}</span>
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -1358,30 +1542,12 @@ export default function AdminProdutosPage() {
             </div>
           </div>
 
-          <div>
-            <label className="text-xs font-medium text-brand-text block mb-1">
-              Fotos (URLs separadas por linha)
-            </label>
-            <div className="flex items-center gap-2 mb-2">
-              <label className="h-10 sm:h-8 px-3.5 sm:px-3 rounded-sm bg-brand-background hover:bg-brand-elevated border border-brand-border text-brand-text text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors">
-                <Upload className="w-3.5 h-3.5" />
-                <span>Adicionar foto do aparelho</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  className="hidden"
-                  onChange={(e) => handleFileUpload(e.target.files, 'edit')}
-                />
-              </label>
-            </div>
-            <textarea
-              rows={2}
-              value={editImagesText}
-              onChange={(e) => setEditImagesText(e.target.value)}
-              className="w-full bg-white border border-brand-border rounded-sm p-2.5 text-base sm:text-xs text-brand-text font-mono focus:border-brand-text outline-none"
-            />
-          </div>
+          <ProductGalleryEditor
+            images={editImages}
+            onChange={setEditImages}
+            onUploadFiles={(files) => handleFileUpload(files, 'edit')}
+            label="Fotos do Produto"
+          />
         </form>
       </AdminModal>
 

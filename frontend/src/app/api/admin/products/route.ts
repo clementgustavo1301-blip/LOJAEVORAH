@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { getAuthorizedAdminDb } from '@/lib/admin-api-auth';
 import { invalidateProductsCache, mapProduct } from '@/lib/api';
+import {
+  cleanWhiteLabelDescription,
+  cleanWhiteLabelTitle,
+  generateCleanProductSlug,
+  normalizeSupplierName,
+} from '@/lib/catalog-sanitizer';
 
 function revalidateCatalog(slug?: string | null) {
   invalidateProductsCache();
@@ -27,10 +33,26 @@ export async function PATCH(req: NextRequest) {
     }
 
     const updatePayload: Record<string, unknown> = {};
-    if (typeof body.name === 'string' && body.name.trim()) updatePayload.name = body.name.trim();
-    if (typeof body.description === 'string') updatePayload.description = body.description.trim();
-    if (typeof body.supplierName === 'string') updatePayload.supplier_name = body.supplierName.trim();
-    if (typeof body.supplierUrl === 'string') updatePayload.supplier_url = body.supplierUrl.trim();
+    const cleanedName =
+      typeof body.name === 'string' && body.name.trim()
+        ? cleanWhiteLabelTitle(body.name) || body.name.trim()
+        : '';
+    if (cleanedName) updatePayload.name = cleanedName;
+    if (typeof body.description === 'string') {
+      updatePayload.description = cleanWhiteLabelDescription(
+        body.description,
+        cleanedName || 'Joia EVORAH'
+      );
+    }
+    const rawSupplierUrl = typeof body.supplierUrl === 'string' ? body.supplierUrl.trim() : undefined;
+    if (typeof body.supplierName === 'string' || rawSupplierUrl !== undefined) {
+      if (typeof body.supplierName === 'string') {
+        updatePayload.supplier_name = normalizeSupplierName(body.supplierName, rawSupplierUrl);
+      }
+      if (rawSupplierUrl !== undefined) {
+        updatePayload.supplier_url = rawSupplierUrl;
+      }
+    }
     if (typeof body.supplierCost === 'number' && Number.isFinite(body.supplierCost)) {
       updatePayload.supplier_cost = body.supplierCost;
     }
@@ -110,13 +132,25 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Dados obrigatórios do produto ausentes.' }, { status: 400 });
     }
 
+    const cleanName = cleanWhiteLabelTitle(String(body.name)) || String(body.name).trim();
+    const cleanSlug =
+      /comprar-|rik9|a-partir-de-r-/i.test(String(body.slug))
+        ? generateCleanProductSlug(cleanName)
+        : String(body.slug).trim();
+    const cleanDescription = cleanWhiteLabelDescription(String(body.description || ''), cleanName);
+    const cleanSupplierUrl = typeof body.supplierUrl === 'string' ? body.supplierUrl.trim() : '';
+    const cleanSupplierName = normalizeSupplierName(
+      typeof body.supplierName === 'string' ? body.supplierName : undefined,
+      cleanSupplierUrl
+    );
+
     const { data, error } = await db
       .from('products')
       .insert({
         id: body.id,
-        name: body.name,
-        slug: body.slug,
-        description: body.description || '',
+        name: cleanName,
+        slug: cleanSlug,
+        description: cleanDescription,
         specifications: body.specifications || '',
         care_instructions: body.careInstructions || '',
         material: body.material || 'Aço Cirúrgico 316L',
@@ -131,10 +165,10 @@ export async function POST(req: NextRequest) {
         available_sizes: body.availableSizes ?? ['Tamanho Único'],
         images: body.images ?? ['/images/chain-grumet.webp'],
         category_id: body.categoryId || 'cat-correntes',
-        supplier_name: body.supplierName || 'Fornecedor Parceiro',
-        supplier_url: body.supplierUrl || '',
+        supplier_name: cleanSupplierName,
+        supplier_url: cleanSupplierUrl,
         supplier_cost: body.supplierCost ?? 25,
-        estimated_delivery_days: body.estimatedDeliveryDays || '4 a 8 dias úteis',
+        estimated_delivery_days: body.estimatedDeliveryDays || '2 a 5 dias úteis',
       })
       .select('*, category:categories(*)')
       .single();

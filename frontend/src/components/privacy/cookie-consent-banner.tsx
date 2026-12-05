@@ -116,7 +116,7 @@ export function CookieConsentBanner() {
                 </button>
               </div>
               <p className="text-xs text-brand-textMuted leading-relaxed mt-1.5">
-                Usamos cookies essenciais para sua sacola e segurança, além de cookies de medição e Meta Ads para personalizar ofertas. Consulte nossa{' '}
+                Utilizamos cookies para melhorar a sua experiência de navegação. Consulte nossa{' '}
                 <Link
                   href="/privacidade"
                   className="text-brand-text underline underline-offset-2 hover:text-brand-gold transition-colors"
@@ -190,7 +190,7 @@ export function CookieConsentBanner() {
 
             <div className="flex-1 overflow-y-auto overscroll-contain p-5 space-y-3.5">
               <p className="text-xs text-brand-textMuted leading-relaxed">
-                Escolha quais categorias de cookies deseja autorizar na EVORAH EXPERIENCE. Você pode alterar ou revogar seu consentimento a qualquer momento pelo rodapé do site.
+                Utilizamos cookies para melhorar a sua experiência de navegação na EVORAH. Você pode ajustar suas preferências abaixo a qualquer momento.
               </p>
 
               {/* Essenciais */}
@@ -199,11 +199,11 @@ export function CookieConsentBanner() {
                   <div className="flex items-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5 text-brand-gold shrink-0" />
                     <span className="text-xs font-semibold text-brand-text">
-                      Cookies Essenciais
+                      Essenciais
                     </span>
                   </div>
                   <p className="text-[11px] text-brand-textMuted mt-1 leading-relaxed">
-                    Necessários para manter sua sacola, autenticação segura, proteção anti-robô (Cloudflare Turnstile) e checkout via Mercado Pago.
+                    Garantem o funcionamento básico do site e mantêm sua navegação estável.
                   </p>
                 </div>
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-brand-textMuted bg-white border border-brand-border px-2 py-1 shrink-0">
@@ -215,10 +215,10 @@ export function CookieConsentBanner() {
               <label className="p-4 bg-white border border-brand-border flex items-start justify-between gap-4 cursor-pointer">
                 <div>
                   <span className="text-xs font-semibold text-brand-text block">
-                    Desempenho e Experiência
+                    Experiência de Navegação
                   </span>
                   <p className="text-[11px] text-brand-textMuted mt-1 leading-relaxed">
-                    Ajudam a entender quais coleções e filtros facilitam sua navegação para aprimorar a loja.
+                    Ajudam a aprimorar o desempenho e deixar sua navegação cada vez melhor.
                   </p>
                 </div>
                 <input
@@ -229,14 +229,14 @@ export function CookieConsentBanner() {
                 />
               </label>
 
-              {/* Marketing / Meta Ads */}
+              {/* Personalização */}
               <label className="p-4 bg-white border border-brand-border flex items-start justify-between gap-4 cursor-pointer">
                 <div>
                   <span className="text-xs font-semibold text-brand-text block">
-                    Marketing &amp; Mensuração (Meta Ads)
+                    Personalização
                   </span>
                   <p className="text-[11px] text-brand-textMuted mt-1 leading-relaxed">
-                    Utilizados pelo Pixel da Meta (<code className="text-[10px]">_fbp</code>, <code className="text-[10px]">_fbc</code>) e API de Conversões para medir campanhas e exibir peças relevantes. Ao desativar, esses identificadores são apagados imediatamente.
+                    Permitem melhorar sua experiência exibindo conteúdos e sugestões mais relevantes para você.
                   </p>
                 </div>
                 <input

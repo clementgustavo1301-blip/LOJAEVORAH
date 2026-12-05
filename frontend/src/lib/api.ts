@@ -12,6 +12,12 @@ import {
 import { isSupabaseConfigured } from './supabase/client';
 
 import { detectSupplierPlatform } from './suppliers';
+import {
+  cleanWhiteLabelDescription,
+  cleanWhiteLabelTitle,
+  generateCleanProductSlug,
+  normalizeSupplierName,
+} from './catalog-sanitizer';
 
 export { detectSupplierPlatform };
 
@@ -103,12 +109,7 @@ function mapCategory(row: any): Category {
 
 function sanitizeCatalogText(raw?: string | null): string {
   if (!raw) return '';
-  return raw
-    .replace(/\u0336/g, '')
-    .replace(/^(?:[💰🔥⚡✨🛍️💎👑🎁]+\s*)*(?:R\$\s*\d[\d.,]*\s*)+(?:-\d+%\s*)?\|\s*(?:[💰🔥⚡✨🛍️💎👑🎁]+\s*)?/giu, '')
-    .replace(/^(?:[💰🔥⚡✨🛍️💎👑🎁]+\s*)+/gu, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return cleanWhiteLabelTitle(raw);
 }
 
 export function mapProduct(row: any): Product {
@@ -122,8 +123,14 @@ export function mapProduct(row: any): Product {
     ? row.images
     : (typeof row.images === 'string' ? JSON.parse(row.images || '[]') : []);
 
-  const supplierName = row.supplier_name || undefined;
   const supplierUrl = row.supplier_url || undefined;
+  const supplierName = row.supplier_name || supplierUrl
+    ? normalizeSupplierName(row.supplier_name, supplierUrl)
+    : undefined;
+  const cleanName = sanitizeCatalogText(row.name) || String(row.name || '').trim();
+  const cleanDescription = row.description
+    ? cleanWhiteLabelDescription(String(row.description), cleanName)
+    : '';
 
   const mappedReviews = Array.isArray(row.reviews)
     ? row.reviews
@@ -147,9 +154,9 @@ export function mapProduct(row: any): Product {
 
   return {
     id: row.id,
-    name: sanitizeCatalogText(row.name),
+    name: cleanName,
     slug: row.slug,
-    description: sanitizeCatalogText(row.description),
+    description: cleanDescription,
     specifications: row.specifications || '',
     careInstructions: row.care_instructions || '',
     material: row.material || 'Aço Cirúrgico 316L',
@@ -1065,23 +1072,18 @@ export async function createProductFromImport(payload: {
   availableFinishes?: FinishType[];
   availableSizes?: string[];
 }): Promise<Product> {
-  const slugBase = payload.name
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '');
-  const slug = `${slugBase}-${Date.now().toString().slice(-4)}`;
+  const cleanName = cleanWhiteLabelTitle(payload.name) || payload.name.trim();
+  const slug = generateCleanProductSlug(cleanName);
+  const cleanDescription = cleanWhiteLabelDescription(payload.description || '', cleanName);
+  const cleanSupplierName = normalizeSupplierName(payload.supplierName, payload.supplierUrl);
 
   const fallbackImg = CATEGORY_LOCAL_IMAGE_MAP[payload.categoryId] || '/images/chain-grumet.webp';
 
   const newProduct: Product = {
     id: `prod-${Date.now()}`,
-    name: payload.name,
+    name: cleanName,
     slug,
-    description:
-      payload.description ||
-      `${payload.name} em Aço Inoxidável 316L de alta resistência. Acabamento espelhado hipoalergênico à prova d'água, suor e maresia.`,
+    description: cleanDescription,
     specifications: `Material: ${payload.material || 'Aço Cirúrgico 316L'} | Garantia Vitalícia contra oxidação | Hipoalergênico.`,
     careInstructions: 'Lavar com água morna e sabão neutro. Secar com pano macio.',
     material: payload.material || 'Aço Cirúrgico 316L',
@@ -1095,11 +1097,11 @@ export async function createProductFromImport(payload: {
     categoryId: payload.categoryId || 'cat-correntes',
     availableFinishes: payload.availableFinishes?.length ? payload.availableFinishes : ['silver', 'gold', 'black'],
     availableSizes: payload.availableSizes?.length ? payload.availableSizes : ['Tamanho Único'],
-    supplierName: payload.supplierName,
+    supplierName: cleanSupplierName,
     supplierUrl: payload.supplierUrl,
     supplierCost: payload.supplierCost,
-    supplierPlatform: detectSupplierPlatform(payload.supplierUrl, payload.supplierName),
-    estimatedDeliveryDays: payload.estimatedDeliveryDays || '4 a 8 dias úteis (SPX / J&T)',
+    supplierPlatform: detectSupplierPlatform(payload.supplierUrl, cleanSupplierName),
+    estimatedDeliveryDays: payload.estimatedDeliveryDays || '2 a 5 dias úteis',
     images:
       payload.images.filter(Boolean).length > 0
         ? payload.images.filter(Boolean)
