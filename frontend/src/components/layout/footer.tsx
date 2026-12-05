@@ -1,18 +1,20 @@
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Logo } from '@/components/ui/logo';
 import { FooterNewsletter } from '@/components/layout/footer-newsletter';
 import { TrustSeals } from '@/components/ui/trust-seals';
 import { CookiePreferencesTrigger } from '@/components/privacy/cookie-preferences-trigger';
 
-// Bandeiras aceitas no checkout (Mercado Pago): Pix + cartão de crédito.
+// Logos oficiais das bandeiras aceitas no checkout (Mercado Pago): Pix + cartão.
+// Arquivos em /public/images/payment/ (SVG, marcas dos respectivos donos).
 const PAYMENT_METHODS = [
-  { id: 'pix', label: 'Pix', className: 'text-[#32BCAD]' },
-  { id: 'visa', label: 'VISA', className: 'text-[#1A1F71] italic' },
-  { id: 'mastercard', label: 'Mastercard', className: 'text-[#EB001B]' },
-  { id: 'elo', label: 'elo', className: 'text-[#0055A5]' },
-  { id: 'amex', label: 'AMEX', className: 'text-[#2E77BC]' },
-  { id: 'hipercard', label: 'Hipercard', className: 'text-[#B22234]' },
+  { id: 'pix', label: 'Pix', src: '/images/payment/pix.svg', width: 24, height: 24 },
+  { id: 'visa', label: 'Visa', src: '/images/payment/visa.svg', width: 24, height: 24 },
+  { id: 'mastercard', label: 'Mastercard', src: '/images/payment/mastercard.svg', width: 24, height: 24 },
+  { id: 'elo', label: 'Elo', src: '/images/payment/elo.svg', width: 62, height: 24 },
+  { id: 'amex', label: 'American Express', src: '/images/payment/americanexpress.svg', width: 24, height: 24 },
+  { id: 'hipercard', label: 'Hipercard', src: '/images/payment/hipercard.svg', width: 55, height: 24 },
 ] as const;
 
 export function Footer() {
@@ -163,9 +165,17 @@ export function Footer() {
             {PAYMENT_METHODS.map((method) => (
               <span
                 key={method.id}
-                className={`inline-flex items-center justify-center h-7 min-w-12 px-2.5 border border-brand-border bg-white text-[11px] font-bold tracking-wide ${method.className}`}
+                className="inline-flex items-center justify-center h-7 px-2 border border-brand-border bg-white"
+                title={method.label}
               >
-                {method.label}
+                <Image
+                  src={method.src}
+                  alt={method.label}
+                  width={method.width}
+                  height={method.height}
+                  className="h-5 w-auto"
+                  loading="lazy"
+                />
               </span>
             ))}
           </div>
