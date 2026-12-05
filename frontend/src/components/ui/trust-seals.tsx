@@ -1,10 +1,20 @@
 import React from 'react';
-import { Lock, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { Lock, ShieldCheck, CheckCircle2, Truck, Droplets, RefreshCcw, BadgePercent } from 'lucide-react';
 
 export interface TrustSealsProps {
-  variant?: 'footer-band' | 'checkout-panel' | 'inline-compact';
+  variant?: 'footer-band' | 'checkout-panel' | 'inline-compact' | 'product-seals';
   className?: string;
 }
+
+// Selos EVORAH junto do botão de compra (relatório EVORAH x Argennti, 04/12/2026):
+// diferenciais da loja, não selos genéricos de segurança.
+const PRODUCT_SEALS = [
+  { id: 'frete', title: 'Frete grátis', description: 'Em todas as compras, para todo o Brasil', icon: Truck },
+  { id: 'garantia', title: 'Garantia vitalícia', description: 'Contra oxidação', icon: ShieldCheck },
+  { id: 'agua', title: 'À prova d\u2019água', description: 'Mar, piscina, banho e treino', icon: Droplets },
+  { id: 'troca', title: '1ª troca grátis', description: 'Em até 30 dias', icon: RefreshCcw },
+  { id: 'pix', title: '5% OFF no PIX', description: 'Desconto à vista no PIX', icon: BadgePercent },
+] as const;
 
 const TRUST_ITEMS = [
   {
@@ -37,6 +47,35 @@ const TRUST_ITEMS = [
 ] as const;
 
 export function TrustSeals({ variant = 'footer-band', className = '' }: TrustSealsProps) {
+  if (variant === 'product-seals') {
+    return (
+      <div
+        className={`pt-3.5 border-t border-brand-border grid grid-cols-1 sm:grid-cols-2 gap-2.5 ${className}`.trim()}
+        aria-label="Benefícios EVORAH"
+      >
+        {PRODUCT_SEALS.map((item) => {
+          const Icon = item.icon;
+          return (
+            <div
+              key={item.id}
+              className="flex items-start gap-2.5 p-2.5 bg-brand-background/70 border border-brand-border"
+            >
+              <Icon className="w-4 h-4 text-brand-gold shrink-0 mt-0.5" strokeWidth={1.75} />
+              <div className="min-w-0">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-brand-text leading-tight">
+                  {item.title}
+                </p>
+                <p className="text-[11px] text-brand-textMuted leading-snug mt-0.5">
+                  {item.description}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
   if (variant === 'inline-compact') {
     return (
       <div

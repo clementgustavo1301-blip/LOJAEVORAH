@@ -57,7 +57,21 @@ export function ProductsCatalogClient({
   const [searchFilter, setSearchFilter] = useState<string>(initialFilters?.search || '');
   const [onlyBestSellers, setOnlyBestSellers] = useState<boolean>(Boolean(initialFilters?.bestSeller));
   const [onlyNew, setOnlyNew] = useState<boolean>(Boolean(initialFilters?.isNew));
+  const [selectedMaterial, setSelectedMaterial] = useState<string>('');
+  const [selectedSize, setSelectedSize] = useState<string>('');
+  const [selectedPriceRange, setSelectedPriceRange] = useState<string>('');
   const [sortBy, setSortBy] = useState<string>('featured');
+
+  // Material do produto: Prata 925 quando o material cita prata, senão Aço 316L.
+  const materialOf = (p: Product) =>
+    /prata/i.test(p.material || '') ? '925' : '316L';
+  const allSizes = useMemo(
+    () =>
+      Array.from(
+        new Set(products.flatMap((p) => p.availableSizes || []))
+      ),
+    [products]
+  );
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   // Mantém a vitrine sincronizada com os dados reais do servidor (usa snapshot local só se Supabase estiver desativado)
@@ -118,6 +132,25 @@ export function ProductsCatalogClient({
       list = list.filter((p) => p.isNew);
     }
 
+    if (selectedMaterial) {
+      list = list.filter((p) => materialOf(p) === selectedMaterial);
+    }
+
+    if (selectedSize) {
+      list = list.filter((p) => (p.availableSizes || []).includes(selectedSize));
+    }
+
+    if (selectedPriceRange === 'ate100') {
+      list = list.filter((p) => (p.promotionalPrice || p.price) <= 100);
+    } else if (selectedPriceRange === '100-200') {
+      list = list.filter((p) => {
+        const v = p.promotionalPrice || p.price;
+        return v > 100 && v <= 200;
+      });
+    } else if (selectedPriceRange === 'acima200') {
+      list = list.filter((p) => (p.promotionalPrice || p.price) > 200);
+    }
+
     if (sortBy === 'price_asc') {
       list.sort(
         (a, b) =>
@@ -140,6 +173,9 @@ export function ProductsCatalogClient({
     searchFilter,
     onlyBestSellers,
     onlyNew,
+    selectedMaterial,
+    selectedSize,
+    selectedPriceRange,
     sortBy,
   ]);
 
@@ -149,6 +185,9 @@ export function ProductsCatalogClient({
     setSearchFilter('');
     setOnlyBestSellers(false);
     setOnlyNew(false);
+    setSelectedMaterial('');
+    setSelectedSize('');
+    setSelectedPriceRange('');
   };
 
   const hasActiveFilters =
@@ -156,7 +195,10 @@ export function ProductsCatalogClient({
     Boolean(selectedFinish) ||
     Boolean(searchFilter) ||
     onlyBestSellers ||
-    onlyNew;
+    onlyNew ||
+    Boolean(selectedMaterial) ||
+    Boolean(selectedSize) ||
+    Boolean(selectedPriceRange);
 
   return (
     <div className="w-full bg-brand-background min-h-screen py-7 sm:py-14 px-4 sm:px-8 lg:px-12">
@@ -355,6 +397,94 @@ export function ProductsCatalogClient({
                     );
                   }
                 )}
+              </div>
+            </div>
+
+            {/* Material */}
+            <div>
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-text mb-4 pb-2.5 border-b border-brand-border">
+                Material
+              </h2>
+              <div className="space-y-2">
+                {[
+                  { value: '316L', label: 'Aço Cirúrgico 316L' },
+                  { value: '925', label: 'Prata 925' },
+                ].map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() =>
+                      setSelectedMaterial(
+                        selectedMaterial === opt.value ? '' : opt.value
+                      )
+                    }
+                    className={`w-full text-left text-xs px-3 py-2 border transition-colors ${
+                      selectedMaterial === opt.value
+                        ? 'border-brand-text bg-brand-background text-brand-text font-medium'
+                        : 'border-brand-border bg-transparent text-brand-textMuted hover:border-brand-text'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Tamanho */}
+            {allSizes.length > 0 && (
+              <div>
+                <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-text mb-4 pb-2.5 border-b border-brand-border">
+                  Tamanho
+                </h2>
+                <div className="flex flex-wrap gap-2">
+                  {allSizes.map((size) => (
+                    <button
+                      key={size}
+                      type="button"
+                      onClick={() =>
+                        setSelectedSize(selectedSize === size ? '' : size)
+                      }
+                      className={`h-8 px-3 text-xs border transition-colors tabular-nums ${
+                        selectedSize === size
+                          ? 'border-[#0A0A0A] bg-[#0A0A0A] text-white'
+                          : 'border-brand-border bg-white text-brand-text hover:border-brand-text'
+                      }`}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Faixa de preço */}
+            <div>
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-text mb-4 pb-2.5 border-b border-brand-border">
+                Faixa de preço
+              </h2>
+              <div className="space-y-2">
+                {[
+                  { value: 'ate100', label: 'Até R$ 100' },
+                  { value: '100-200', label: 'R$ 100 a R$ 200' },
+                  { value: 'acima200', label: 'Acima de R$ 200' },
+                ].map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() =>
+                      setSelectedPriceRange(
+                        selectedPriceRange === opt.value ? '' : opt.value
+                      )
+                    }
+                    className={`w-full text-left text-xs px-3 py-2 border transition-colors tabular-nums ${
+                      selectedPriceRange === opt.value
+                        ? 'border-brand-text bg-brand-background text-brand-text font-medium'
+                        : 'border-brand-border bg-transparent text-brand-textMuted hover:border-brand-text'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
               </div>
             </div>
 

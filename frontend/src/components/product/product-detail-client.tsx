@@ -298,6 +298,10 @@ export function ProductDetailClient({
               <p className="text-xs text-brand-textMuted tabular-nums">
                 em até 6x de R$ {installmentValue} sem juros
               </p>
+              <p className="text-xs text-brand-text tabular-nums">
+                R$ {(currentPrice * 0.95).toFixed(2).replace('.', ',')} no PIX{' '}
+                <span className="text-brand-textMuted font-normal">(5% OFF)</span>
+              </p>
               <div className="flex items-center gap-2 text-xs font-medium text-brand-text">
                 <Truck className="w-3.5 h-3.5 text-brand-gold shrink-0" strokeWidth={1.6} />
                 <span>
@@ -394,7 +398,7 @@ export function ProductDetailClient({
               </div>
             </div>
 
-            <TrustSeals variant="inline-compact" />
+            <TrustSeals variant="product-seals" />
 
             {/* Grupo 6: Pergunta & Garantia Vitalícia */}
             <div className="p-4 bg-brand-background border border-brand-border flex flex-col gap-2">

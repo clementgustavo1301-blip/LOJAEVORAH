@@ -58,11 +58,36 @@ export default async function HomePage() {
   const allProducts = await fetchProducts();
   const bestSellers = allProducts.filter((p) => p.isBestSeller).slice(0, 4);
   const newArrivals = allProducts.filter((p) => p.isNew).slice(0, 4);
+  const goldCollection = allProducts
+    .filter((p) => p.availableFinishes?.includes('gold'))
+    .slice(0, 4);
+
+const TRUST_BAR = [
+  'Frete grátis em todas as compras',
+  'Garantia vitalícia contra oxidação',
+  'À prova d\u2019água',
+  '1ª troca grátis em até 30 dias',
+  '5% OFF no PIX',
+] as const;
 
   return (
     <div className="flex flex-col w-full bg-brand-background text-brand-text">
       {/* 1. Hero Editorial */}
       <HeroRotatingBanner />
+
+      {/* Barra de diferenciais EVORAH (relatório EVORAH x Argennti, 04/12/2026) */}
+      <section className="bg-[#0A0A0A] text-white px-6 sm:px-10 lg:px-12 py-3.5">
+        <div className="max-w-[1380px] mx-auto flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
+          {TRUST_BAR.map((item) => (
+            <span
+              key={item}
+              className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.16em] text-white/90"
+            >
+              {item}
+            </span>
+          ))}
+        </div>
+      </section>
 
       {/* 2. Mais Vendidos */}
       <section className="py-12 sm:py-16 px-6 sm:px-10 lg:px-12 border-b border-brand-border bg-white">
@@ -104,6 +129,40 @@ export default async function HomePage() {
           )}
         </div>
       </section>
+
+      {/* Coleção Dourada — acabamento dourado (relatório EVORAH x Argennti) */}
+      {goldCollection.length > 0 && (
+        <section className="py-12 sm:py-16 px-6 sm:px-10 lg:px-12 border-b border-brand-border bg-brand-background">
+          <div className="max-w-[1380px] mx-auto">
+            <div className="flex items-end justify-between mb-8">
+              <div>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-gold block mb-1">
+                  Acabamento Dourado
+                </span>
+                <h2 className="font-serif text-2xl sm:text-3xl font-normal text-brand-text tracking-tight">
+                  Coleção Dourada
+                </h2>
+              </div>
+              <Link
+                href="/produtos?finish=gold"
+                className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-text hover:text-brand-gold flex items-center gap-2 transition-colors"
+              >
+                <span>Ver coleção</span>
+                <ArrowRight className="w-3.5 h-3.5 stroke-[1.5]" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              {goldCollection.map((product, index) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  priority={index < 2}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* 3. Pilares Arquitetônicos */}
       <section className="border-b border-brand-border bg-white px-6 sm:px-10 lg:px-12 py-7">

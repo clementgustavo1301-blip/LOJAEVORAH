@@ -43,6 +43,14 @@ export const ProductCard = memo(function ProductCard({
   const installmentValue = (currentPrice / installments)
     .toFixed(2)
     .replace('.', ',');
+  const pixPrice = (currentPrice * 0.95).toFixed(2).replace('.', ',');
+  const isSilver925 = /prata/i.test(product.material || '');
+  const sealLabel = isSilver925 ? 'Prata 925' : 'À prova d\u2019água';
+  const sizesLabel =
+    product.availableSizes && product.availableSizes.length > 0
+      ? product.availableSizes.slice(0, 4).join(' • ') +
+        (product.availableSizes.length > 4 ? ' • ...' : '')
+      : null;
 
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -166,7 +174,12 @@ export const ProductCard = memo(function ProductCard({
             />
           ) : (
             <span className="text-[11px] text-brand-textMuted">
-              À prova d&apos;água • Garantia vitalícia
+              {sealLabel} • Garantia vitalícia
+            </span>
+          )}
+          {sizesLabel && (
+            <span className="text-[11px] text-brand-textMuted tabular-nums">
+              Tamanhos: {sizesLabel}
             </span>
           )}
         </div>
@@ -186,6 +199,9 @@ export const ProductCard = memo(function ProductCard({
 
           <p className="text-[11px] text-brand-textMuted tabular-nums leading-snug">
             {installments}x de R$ {installmentValue} sem juros
+          </p>
+          <p className="text-[11px] text-brand-text tabular-nums leading-snug">
+            R$ {pixPrice} no PIX <span className="text-brand-textMuted font-normal">(5% OFF)</span>
           </p>
 
           <div className="flex items-start gap-1.5 text-[11px] font-medium text-brand-text leading-snug">
