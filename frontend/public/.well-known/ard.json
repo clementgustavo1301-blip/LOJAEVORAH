@@ -1,0 +1,29 @@
+{
+  "@context": "https://agenticresourcediscovery.org/context/v1",
+  "entries": [
+    {
+      "identifier": "urn:air:lojaevorah.com.br:catalog:feed",
+      "displayName": "EVORAH EXPERIENCE Product Catalog Feed",
+      "type": "application/rss+xml",
+      "url": "https://www.lojaevorah.com.br/api/feeds/meta",
+      "description": "Structured RSS/XML catalog feed for EVORAH EXPERIENCE waterproof 316L surgical stainless steel and 925 sterling silver jewelry, including BRL prices, availability, materials, and product images.",
+      "representativeQueries": [
+        "listar joias em aço cirúrgico 316L da EVORAH",
+        "buscar correntes masculinas à prova d'água com preço em reais",
+        "ver catálogo de anéis, pulseiras e pingentes EVORAH com frete grátis"
+      ]
+    },
+    {
+      "identifier": "urn:air:lojaevorah.com.br:docs:llms",
+      "displayName": "EVORAH EXPERIENCE Storefront Guide (llms.txt)",
+      "type": "text/markdown",
+      "url": "https://www.lojaevorah.com.br/llms.txt",
+      "description": "Concise Markdown storefront guide containing EVORAH categories, active jewelry catalog, lifetime warranty terms, shipping policy, PIX discount, and custom kit builder rules.",
+      "representativeQueries": [
+        "como funciona a garantia vitalícia contra oxidação da EVORAH",
+        "qual a política de frete grátis e trocas da loja EVORAH",
+        "como montar um kit de joias EVORAH com até 10% de desconto"
+      ]
+    }
+  ]
+}

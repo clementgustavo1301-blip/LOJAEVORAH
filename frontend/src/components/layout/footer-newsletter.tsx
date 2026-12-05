@@ -24,13 +24,20 @@ export function FooterNewsletter() {
   }
 
   return (
-    <form onSubmit={handleSubscribe} className="flex border-b border-brand-text pb-1">
+    <form
+      onSubmit={handleSubscribe}
+      toolname="subscribe_evorah_newsletter"
+      tooldescription="Inscreve o e-mail do cliente na lista privada EVORAH EXPERIENCE para receber lançamentos e benefícios exclusivos."
+      className="flex border-b border-brand-text pb-1"
+    >
       <input
         id="footer-newsletter"
+        name="email"
         type="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         placeholder="Seu e-mail principal"
+        toolparamdescription="Endereço de e-mail principal do cliente para inscrição na lista privada EVORAH."
         className="flex-1 h-9 bg-transparent text-xs text-brand-text placeholder:text-brand-textMuted outline-none"
         required
       />

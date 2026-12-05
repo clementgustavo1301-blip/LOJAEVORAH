@@ -321,7 +321,7 @@ export function HeroRotatingBanner() {
                           className={`font-mono text-[10px] tabular-nums transition-colors ${
                             isCurrent
                               ? 'text-brand-gold font-semibold'
-                              : 'text-white/45 group-hover/tab:text-white/80'
+                              : 'text-white/70 group-hover/tab:text-white'
                           }`}
                         >
                           {slide.indexLabel}
@@ -329,8 +329,8 @@ export function HeroRotatingBanner() {
                         <span
                           className={`hidden sm:inline text-[9.5px] uppercase tracking-[0.12em] truncate transition-colors ${
                             isCurrent
-                              ? 'text-white/90 font-medium'
-                              : 'text-white/40 group-hover/tab:text-white/70'
+                              ? 'text-white font-medium'
+                              : 'text-white/65 group-hover/tab:text-white/95'
                           }`}
                         >
                           {slide.shortLabel}

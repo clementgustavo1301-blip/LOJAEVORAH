@@ -282,7 +282,7 @@ export function Header() {
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-start justify-center pt-24 px-4">
           <div className="bg-white border border-brand-border w-full max-w-xl p-6 sm:p-8 relative shadow-luxury text-brand-text animate-fadeIn">
             <div className="flex items-center justify-between pb-4 border-b border-brand-border mb-6">
-              <span className="text-xs uppercase tracking-[0.16em] font-semibold text-brand-gold">
+              <span className="text-xs uppercase tracking-[0.16em] font-semibold text-brand-goldDark">
                 Acervo EVORAH
               </span>
               <button
@@ -296,6 +296,10 @@ export function Header() {
             </div>
 
             <form
+              action="/produtos"
+              method="get"
+              toolname="search_evorah_products"
+              tooldescription="Busca joias em Aço Cirúrgico 316L e Prata 925 no catálogo EVORAH EXPERIENCE por termo ou palavra-chave."
               onSubmit={(e) => {
                 e.preventDefault();
                 if (searchQuery.trim()) {
@@ -309,7 +313,11 @@ export function Header() {
             >
               <Search className="w-5 h-5 text-brand-textMuted stroke-[1.5] shrink-0" />
               <input
-                type="text"
+                id="header-search-input"
+                name="search"
+                type="search"
+                aria-label="Buscar joias no catálogo EVORAH"
+                toolparamdescription="Termo de busca da joia, categoria ou material (ex.: corrente grumet, anel sinete, prata 925)."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Buscar por anel, corrente, bracelete..."
@@ -376,7 +384,7 @@ export function Header() {
               <div className="mb-6 pb-5 border-b border-brand-border">
                 {isAuthenticated ? (
                   <div className="space-y-2.5">
-                    <p className="text-[10px] uppercase tracking-[0.18em] text-brand-gold font-semibold">
+                    <p className="text-[10px] uppercase tracking-[0.18em] text-brand-goldDark font-semibold">
                       Minha Conta
                     </p>
                     <p className="text-xs font-medium text-brand-text truncate">

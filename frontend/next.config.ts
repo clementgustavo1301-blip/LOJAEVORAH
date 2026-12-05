@@ -113,6 +113,32 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: '/.well-known/ard.json',
+        headers: [
+          {
+            key: 'Content-Type',
+            value: 'application/json; charset=utf-8',
+          },
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=3600',
+          },
+          {
+            key: 'Access-Control-Allow-Origin',
+            value: '*',
+          },
+        ],
+      },
+      {
+        source: '/((?!_next/|api/|\\.well-known/|speculation\\.json).*)',
+        headers: [
+          {
+            key: 'Link',
+            value: '</.well-known/ard.json>; rel="ard"',
+          },
+        ],
+      },
+      {
         source: '/speculation.json',
         headers: [
           {

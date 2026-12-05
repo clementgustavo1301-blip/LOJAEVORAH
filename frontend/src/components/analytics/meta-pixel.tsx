@@ -94,18 +94,19 @@ export function MetaPixel() {
         .catch(() => {});
     };
 
-    let idleId: number | null = null;
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    if ('requestIdleCallback' in window) {
-      idleId = window.requestIdleCallback(loadPublicConfig, { timeout: 2500 });
-    } else {
-      timer = setTimeout(loadPublicConfig, 1500);
+    if (typeof window.requestIdleCallback === 'function') {
+      const idleId = window.requestIdleCallback(loadPublicConfig, { timeout: 2500 });
+      return () => {
+        active = false;
+        window.cancelIdleCallback(idleId);
+        unsubscribe();
+      };
     }
 
+    const timer = setTimeout(loadPublicConfig, 1500);
     return () => {
       active = false;
-      if (idleId !== null) window.cancelIdleCallback(idleId);
-      if (timer !== null) clearTimeout(timer);
+      clearTimeout(timer);
       unsubscribe();
     };
   }, []);

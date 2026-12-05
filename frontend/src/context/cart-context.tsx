@@ -86,7 +86,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         .catch(() => {});
     };
 
-    if ('requestIdleCallback' in window) {
+    if (typeof window.requestIdleCallback === 'function') {
       const idleId = window.requestIdleCallback(loadKitSettings, { timeout: 2500 });
       return () => {
         active = false;
@@ -94,10 +94,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       };
     }
 
-    const timer = window.setTimeout(loadKitSettings, 1200);
+    const timer = setTimeout(loadKitSettings, 1200);
     return () => {
       active = false;
-      window.clearTimeout(timer);
+      clearTimeout(timer);
     };
   }, []);
 

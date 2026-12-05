@@ -223,7 +223,7 @@ export const ProductCard = memo(function ProductCard({
               R$ {currentPrice.toFixed(2).replace('.', ',')}
             </span>
             {originalPrice && (
-              <span className="text-xs text-brand-textMuted/70 line-through">
+              <span className="text-xs text-brand-textMuted line-through">
                 R$ {originalPrice.toFixed(2).replace('.', ',')}
               </span>
             )}

@@ -9,7 +9,7 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="w-full bg-white border-t border-brand-border text-brand-textMuted">
+    <footer className="w-full bg-white border-t border-brand-border text-brand-textMuted [contain:layout_style]">
       {/* Corpo Editorial do Rodapé */}
       <div className="max-w-[1240px] mx-auto px-6 sm:px-10 lg:px-12 py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
         <div className="lg:col-span-4 flex flex-col justify-between gap-8">

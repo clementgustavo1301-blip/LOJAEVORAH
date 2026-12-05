@@ -116,6 +116,9 @@ export default function RootLayout({
       lang="pt-BR"
       className={`${manrope.variable} ${cormorant.variable}`}
     >
+      <head>
+        <link rel="ard" href="/.well-known/ard.json" />
+      </head>
       <body className="bg-brand-background text-brand-text min-h-screen flex flex-col antialiased selection:bg-brand-gold selection:text-brand-text">
         <script
           type="application/ld+json"

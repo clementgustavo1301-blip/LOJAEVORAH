@@ -9,6 +9,8 @@ const PUBLIC_ALLOW = [
   '/garantia',
   '/trocas-e-devolucoes',
   '/privacidade',
+  '/llms.txt',
+  '/.well-known/',
   '/api/feeds/',
 ];
 

@@ -1,7 +1,7 @@
 export default function Loading() {
   return (
     <div
-      className="min-h-[55vh] sm:min-h-[60vh] w-full bg-brand-background"
+      className="min-h-[115vh] w-full bg-brand-background"
       aria-busy="true"
       aria-label="Carregando página"
     >
