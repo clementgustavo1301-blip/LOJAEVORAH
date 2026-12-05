@@ -29,6 +29,13 @@ function cleanToken(value: unknown): string | null {
   return trimmed;
 }
 
+function cleanVerificationToken(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  const metaMatch = trimmed.match(/content\s*=\s*["']([^"']+)["']/i);
+  return cleanToken(metaMatch?.[1] ?? trimmed);
+}
+
 function cleanPixelId(value: unknown): string | null {
   const cleaned = cleanToken(value);
   if (!cleaned) return null;
@@ -50,8 +57,12 @@ export async function getPublicMarketingConfig(options?: {
   }
 
   const envPixelId = cleanPixelId(process.env.NEXT_PUBLIC_META_PIXEL_ID);
-  const envMetaDomain = cleanToken(process.env.META_DOMAIN_VERIFICATION || process.env.NEXT_PUBLIC_META_DOMAIN_VERIFICATION);
-  const envGoogleVerify = cleanToken(process.env.GOOGLE_SITE_VERIFICATION || process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION);
+  const envMetaDomain = cleanVerificationToken(
+    process.env.META_DOMAIN_VERIFICATION || process.env.NEXT_PUBLIC_META_DOMAIN_VERIFICATION
+  );
+  const envGoogleVerify = cleanVerificationToken(
+    process.env.GOOGLE_SITE_VERIFICATION || process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+  );
 
   let dbRow: {
     pixel_enabled?: boolean | null;
@@ -80,8 +91,8 @@ export async function getPublicMarketingConfig(options?: {
   const resolved: PublicMarketingConfig = {
     pixelEnabled: dbRow?.pixel_enabled ?? true,
     metaPixelId: cleanPixelId(dbRow?.meta_pixel_id) || envPixelId,
-    metaDomainVerification: cleanToken(dbRow?.meta_domain_verification) || envMetaDomain,
-    googleSiteVerification: cleanToken(dbRow?.google_site_verification) || envGoogleVerify,
+    metaDomainVerification: cleanVerificationToken(dbRow?.meta_domain_verification) || envMetaDomain,
+    googleSiteVerification: cleanVerificationToken(dbRow?.google_site_verification) || envGoogleVerify,
   };
 
   cachedPublicConfig = {

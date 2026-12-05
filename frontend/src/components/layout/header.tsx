@@ -99,7 +99,6 @@ export function Header() {
                 <Link
                   key={cat.name}
                   href={cat.href}
-                  prefetch={true}
                   className={`relative text-[10.5px] xl:text-[11px] uppercase tracking-[0.12em] xl:tracking-[0.16em] py-2 transition-colors whitespace-nowrap ${
                     cat.highlight
                       ? 'font-semibold text-brand-text hover:text-brand-gold'
@@ -130,7 +129,6 @@ export function Header() {
 
             <Link
               href="/favoritos"
-              prefetch={true}
               className="relative text-brand-text hover:text-brand-gold p-2 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-text"
               aria-label="Lista de desejos"
             >
@@ -229,7 +227,6 @@ export function Header() {
             ) : (
               <Link
                 href="/entrar"
-                prefetch={true}
                 className="h-9 px-2 sm:px-2.5 text-brand-text hover:text-brand-gold transition-colors flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-text"
                 aria-label="Entrar na conta"
               >
@@ -260,7 +257,6 @@ export function Header() {
         >
           <Link
             href="/produtos"
-            prefetch={true}
             className="shrink-0 px-3 py-1.5 text-[10px] uppercase tracking-[0.14em] font-semibold border border-brand-border bg-brand-background text-brand-text active:bg-[#0A0A0A] active:text-white transition-colors"
           >
             Acervo
@@ -269,7 +265,6 @@ export function Header() {
             <Link
               key={cat.name}
               href={cat.href}
-              prefetch={true}
               className={`shrink-0 px-3 py-1.5 text-[10px] uppercase tracking-[0.14em] border transition-colors ${
                 cat.highlight
                   ? 'border-brand-gold/60 bg-[#0A0A0A] text-brand-gold font-semibold'

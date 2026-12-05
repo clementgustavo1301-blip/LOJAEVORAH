@@ -75,6 +75,26 @@ export async function generateMetadata(): Promise<Metadata> {
         'Joias contemporâneas à prova d\'água e hipoalergênicas com garantia vitalícia contra oxidação.',
       images: ['/images/hero-campaign-1.jpg'],
     },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-video-preview': -1,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+      },
+    },
+    icons: {
+      icon: [
+        { url: '/icon.svg', type: 'image/svg+xml' },
+        { url: '/brand/evorah-logo-square.png', type: 'image/png', sizes: '512x512' },
+      ],
+      apple: [
+        { url: '/brand/evorah-logo-square.png', sizes: '512x512', type: 'image/png' },
+      ],
+    },
     verification: marketing.googleSiteVerification
       ? { google: marketing.googleSiteVerification }
       : undefined,

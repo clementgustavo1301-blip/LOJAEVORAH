@@ -78,22 +78,34 @@ export function MetaPixel() {
     });
 
     let active = true;
-    fetch('/api/marketing/public-config', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active || !data) return;
-        if (data.pixelEnabled === false) {
-          setPixelId(null);
-          return;
-        }
-        if (typeof data.metaPixelId === 'string' && data.metaPixelId.length >= 8) {
-          setPixelId(data.metaPixelId);
-        }
-      })
-      .catch(() => {});
+    const loadPublicConfig = () => {
+      fetch('/api/marketing/public-config', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!active || !data) return;
+          if (data.pixelEnabled === false) {
+            setPixelId(null);
+            return;
+          }
+          if (typeof data.metaPixelId === 'string' && data.metaPixelId.length >= 8) {
+            setPixelId(data.metaPixelId);
+          }
+        })
+        .catch(() => {});
+    };
+
+    let idleId: number | null = null;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    if ('requestIdleCallback' in window) {
+      idleId = window.requestIdleCallback(loadPublicConfig, { timeout: 2500 });
+    } else {
+      timer = setTimeout(loadPublicConfig, 1500);
+    }
 
     return () => {
       active = false;
+      if (idleId !== null) window.cancelIdleCallback(idleId);
+      if (timer !== null) clearTimeout(timer);
       unsubscribe();
     };
   }, []);

@@ -125,6 +125,7 @@ export default async function ProductDetailPage({
             />
             <FaqSection
               compact
+              includeJsonLd={false}
               eyebrow="Dúvidas sobre esta peça"
               title="Resistência à Água, Garantia e Troca Grátis"
               subtitle="Respostas diretas sobre durabilidade no mar e suor, materiais hipoalergênicos e política de envio EVORAH."

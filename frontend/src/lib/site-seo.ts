@@ -1,6 +1,6 @@
 import type { FinishType, Product } from '@/types';
 
-export const DEFAULT_SITE_URL = 'https://lojaevorah.vercel.app';
+export const DEFAULT_SITE_URL = 'https://www.lojaevorah.com.br';
 
 export function getSiteUrl(): string {
   const candidates = [
@@ -92,7 +92,7 @@ export const CATEGORY_SEO_MAP: Record<string, CategorySeoEntry> = {
   aneis: {
     slug: 'aneis',
     name: 'Anéis',
-    title: 'Anéis Masculinos e Unissex em Aço Cirúrgico 316L & Prata 925',
+    title: 'Anéis em Aço Cirúrgico 316L & Prata 925',
     description:
       'Anéis sinete, minimalistas, escovados e polidos em Aço Inoxidável 316L e Prata 925. Não ficam pretos na água, livres de níquel e com primeira troca grátis.',
     heading: 'Anéis Arquitetônicos em Aço 316L & Prata 925',
@@ -204,19 +204,21 @@ export function buildStoreGraphJsonLd(siteUrl = getSiteUrl()) {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': ['OnlineStore', 'JewelryStore'],
+        '@type': 'OnlineStore',
         '@id': `${siteUrl}/#organization`,
         name: 'EVORAH EXPERIENCE',
         alternateName: 'EVORAH Joias',
         description:
           'Joalheria contemporânea especializada em joias à prova d\'água e hipoalergênicas em Aço Cirúrgico 316L e Prata 925 com garantia vitalícia contra oxidação.',
         url: siteUrl,
-        logo: `${siteUrl}/icon.svg`,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${siteUrl}/brand/evorah-logo-square.png`,
+          width: 512,
+          height: 512,
+        },
         image: `${siteUrl}/images/hero-campaign-1.jpg`,
         email: 'atendimento@evorah.com.br',
-        priceRange: '$$',
-        currenciesAccepted: 'BRL',
-        paymentAccepted: 'PIX, Cartão de Crédito',
         areaServed: {
           '@type': 'Country',
           name: 'BR',
@@ -248,7 +250,10 @@ export function buildStoreGraphJsonLd(siteUrl = getSiteUrl()) {
         publisher: { '@id': `${siteUrl}/#organization` },
         potentialAction: {
           '@type': 'SearchAction',
-          target: `${siteUrl}/produtos?search={search_term_string}`,
+          target: {
+            '@type': 'EntryPoint',
+            urlTemplate: `${siteUrl}/produtos?search={search_term_string}`,
+          },
           'query-input': 'required name=search_term_string',
         },
       },

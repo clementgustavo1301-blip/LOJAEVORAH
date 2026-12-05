@@ -128,7 +128,7 @@ export const ProductCard = memo(function ProductCard({
         {/* Link e Fotografia da Joia (troca de ângulo 100% em CSS GPU sem re-render React) */}
         <Link
           href={`/produto/${product.slug}`}
-          prefetch={true}
+          prefetch={false}
           className="relative w-full h-full flex items-center justify-center p-3 sm:p-4"
         >
           <Image
@@ -138,7 +138,7 @@ export const ProductCard = memo(function ProductCard({
             priority={priority}
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             className={`object-contain object-center p-2 transition-all duration-500 ease-out group-hover:scale-[1.04] ${
-              secondaryImage ? 'group-hover:opacity-0' : ''
+              secondaryImage ? 'sm:group-hover:opacity-0' : ''
             }`}
           />
           {secondaryImage && (
@@ -149,7 +149,7 @@ export const ProductCard = memo(function ProductCard({
               loading="lazy"
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
               aria-hidden="true"
-              className="object-contain object-center p-2 opacity-0 group-hover:opacity-100 group-hover:scale-[1.04] transition-all duration-500 ease-out"
+              className="hidden sm:block object-contain object-center p-2 opacity-0 group-hover:opacity-100 group-hover:scale-[1.04] transition-all duration-500 ease-out"
             />
           )}
         </Link>
@@ -191,7 +191,6 @@ export const ProductCard = memo(function ProductCard({
 
           <Link
             href={`/produto/${product.slug}`}
-            prefetch={true}
             className="group-hover:text-brand-gold transition-colors block max-w-full"
           >
             <h3 className="text-sm font-medium text-brand-text line-clamp-2 min-h-[2.45rem] leading-snug">

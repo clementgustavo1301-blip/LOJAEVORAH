@@ -8,9 +8,9 @@ import { getSiteUrl, serializeJsonLd } from '@/lib/site-seo';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Monte seu Kit de Joias em Aço 316L & Prata 925 com até 10% OFF',
+  title: 'Monte seu Kit de Joias 316L — Até 10% OFF',
   description:
-    'Personalize seu Kit EVORAH combinando correntes, pulseiras, anéis e pingentes à prova d\'água com desconto progressivo automático de até 10% OFF + 5% OFF no PIX e frete grátis.',
+    'Monte seu Kit EVORAH com correntes, pulseiras, anéis e pingentes à prova d\'água. Desconto progressivo de até 10% OFF + 5% no PIX e frete grátis.',
   alternates: {
     canonical: '/monte-seu-kit',
   },

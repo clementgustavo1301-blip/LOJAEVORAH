@@ -60,12 +60,14 @@ export async function PUT(req: Request) {
       );
     }
 
-    const metaDomainVerification = String(body.metaDomainVerification || '')
-      .trim()
-      .slice(0, 120);
-    const googleSiteVerification = String(body.googleSiteVerification || '')
-      .trim()
-      .slice(0, 120);
+    const extractVerificationToken = (raw: unknown): string => {
+      const text = String(raw || '').trim();
+      const match = text.match(/content\s*=\s*["']([^"']+)["']/i);
+      return (match?.[1] ?? text).trim().slice(0, 120);
+    };
+
+    const metaDomainVerification = extractVerificationToken(body.metaDomainVerification);
+    const googleSiteVerification = extractVerificationToken(body.googleSiteVerification);
 
     const publicPayload = {
       id: 'default',

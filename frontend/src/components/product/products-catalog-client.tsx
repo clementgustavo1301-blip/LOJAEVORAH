@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { getStoredProductsSnapshot, matchesCategoryFilter } from '@/lib/api';
-import { isSupabaseConfigured } from '@/lib/supabase/client';
+import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { ProductCard } from '@/components/product/product-card';
 import { Category, FinishType, Product } from '@/types';
 import { SlidersHorizontal, X } from 'lucide-react';

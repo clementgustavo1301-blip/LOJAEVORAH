@@ -51,10 +51,10 @@ export default function AdminMarketingPage() {
   const [metaDomainVerification, setMetaDomainVerification] = useState('');
   const [googleSiteVerification, setGoogleSiteVerification] = useState('');
   const [urls, setUrls] = useState({
-    siteUrl: 'https://lojaevorah.vercel.app',
-    feedUrl: 'https://lojaevorah.vercel.app/api/feeds/meta',
-    sitemapUrl: 'https://lojaevorah.vercel.app/sitemap.xml',
-    robotsUrl: 'https://lojaevorah.vercel.app/robots.txt',
+    siteUrl: '',
+    feedUrl: '',
+    sitemapUrl: '',
+    robotsUrl: '',
   });
 
   useEffect(() => {
@@ -368,7 +368,7 @@ export default function AdminMarketingPage() {
                   </div>
                 </div>
                 <p className="text-[11px] text-brand-textMuted">
-                  Quando conectar seu domínio .com.br na Vercel (`NEXT_PUBLIC_SITE_URL`), basta colar os códigos acima (apenas o valor de `content`) para verificar automaticamente.
+                  Você pode colar o código de verificação ou a tag &lt;meta&gt; completa — o sistema extrai o valor de <code>content</code> automaticamente.
                 </p>
               </div>
 
@@ -404,6 +404,11 @@ export default function AdminMarketingPage() {
                     key: 'sitemap',
                     label: 'Sitemap XML (Google Search Console)',
                     value: urls.sitemapUrl,
+                  },
+                  {
+                    key: 'robots',
+                    label: 'Robots.txt (Rastreamento Googlebot)',
+                    value: urls.robotsUrl,
                   },
                 ].map((item) => (
                   <div key={item.key} className="space-y-1.5">

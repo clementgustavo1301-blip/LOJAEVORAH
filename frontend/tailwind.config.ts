@@ -18,6 +18,7 @@ const config: Config = {
           textMuted: "#6E6D6A",
           accent: "#1C1B19",
           gold: "#C9A452",
+          goldDark: "#85641A",
           goldMuted: "#DFC383",
           silver: "#A3A7AE",
           silverBright: "#E4E6EA",

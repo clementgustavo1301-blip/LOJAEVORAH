@@ -33,7 +33,7 @@ export function FaqSection({
       className={
         compact
           ? 'mt-12 sm:mt-16 pt-10 sm:pt-14 border-t border-brand-border'
-          : 'offscreen-section py-16 sm:py-22 px-6 sm:px-10 lg:px-12 border-t border-brand-border bg-brand-background'
+          : 'offscreen-section py-16 sm:py-20 px-6 sm:px-10 lg:px-12 border-t border-brand-border bg-brand-background'
       }
     >
       {faqJsonLd && (
@@ -46,7 +46,7 @@ export function FaqSection({
       <div className={compact ? 'w-full' : 'max-w-[1380px] mx-auto'}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
           <div className="lg:col-span-4">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-gold block mb-2">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-goldDark block mb-2">
               {eyebrow}
             </span>
             <h2
@@ -86,7 +86,7 @@ export function FaqSection({
               >
                 <summary className="list-none cursor-pointer flex items-start justify-between gap-4 select-none">
                   <div className="flex items-baseline gap-3.5">
-                    <span className="text-[10px] font-mono tabular-nums text-brand-gold tracking-[0.18em] shrink-0">
+                    <span className="text-[10px] font-mono tabular-nums text-brand-goldDark tracking-[0.18em] shrink-0">
                       0{index + 1}
                     </span>
                     <h3 className="text-xs sm:text-sm font-semibold text-brand-text leading-snug group-hover:text-brand-gold transition-colors">

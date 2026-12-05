@@ -27,6 +27,8 @@ const PRIVATE_DISALLOW = [
   '/redefinir-senha',
 ];
 
+export const dynamic = 'force-dynamic';
+
 export default function robots(): MetadataRoute.Robots {
   const siteUrl = getSiteUrl();
 
@@ -54,7 +56,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: PRIVATE_DISALLOW,
       },
     ],
-    host: siteUrl,
     sitemap: `${siteUrl}/sitemap.xml`,
   };
 }

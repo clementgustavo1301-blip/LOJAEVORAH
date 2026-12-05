@@ -58,7 +58,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const productRoutes: MetadataRoute.Sitemap = products
     .filter((p) => Boolean(p.slug))
     .map((product) => ({
-      url: `${siteUrl}/produto/${product.slug}`,
+      url: `${siteUrl}/produto/${encodeURIComponent(product.slug)}`,
       lastModified: now,
       changeFrequency: 'weekly',
       priority: 0.85,

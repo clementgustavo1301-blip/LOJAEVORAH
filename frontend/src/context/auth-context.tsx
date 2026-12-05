@@ -1,9 +1,14 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { getSupabaseBrowserClient, isSupabaseConfigured } from '@/lib/supabase/client';
+import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { sanitizeRedirectPath } from '@/lib/auth-roles';
 import type { AuthMeResponse, CustomerProfile } from '@/types';
+
+function hasSupabaseSessionCookie(): boolean {
+  if (typeof document === 'undefined') return false;
+  return document.cookie.split(';').some((part) => part.trim().startsWith('sb-'));
+}
 
 interface AuthContextValue {
   user: AuthMeResponse['user'];
@@ -62,32 +67,58 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (!isSupabaseConfigured()) {
+      setLoading(false);
+      return;
+    }
+
+    if (!hasSupabaseSessionCookie()) {
+      setLoading(false);
+      return;
+    }
+
     void refreshSession();
+  }, [refreshSession]);
 
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
+  const isAuthenticated = Boolean(user);
 
-    const { data: listener } = supabase.auth.onAuthStateChange((event: string) => {
-      if (
-        event === 'SIGNED_IN' ||
-        event === 'SIGNED_OUT' ||
-        event === 'TOKEN_REFRESHED' ||
-        event === 'USER_UPDATED'
-      ) {
-        void refreshSession();
-      }
-    });
+  useEffect(() => {
+    if (!isAuthenticated || !isSupabaseConfigured()) return;
+
+    let active = true;
+    let unsubscribe: (() => void) | null = null;
+
+    import('@/lib/supabase/client')
+      .then(({ getSupabaseBrowserClient }) => {
+        if (!active) return;
+        const supabase = getSupabaseBrowserClient();
+        if (!supabase) return;
+        const { data: listener } = supabase.auth.onAuthStateChange((event: string) => {
+          if (
+            event === 'SIGNED_IN' ||
+            event === 'SIGNED_OUT' ||
+            event === 'TOKEN_REFRESHED' ||
+            event === 'USER_UPDATED'
+          ) {
+            void refreshSession();
+          }
+        });
+        unsubscribe = () => listener.subscription.unsubscribe();
+      })
+      .catch(() => {});
 
     return () => {
-      listener.subscription.unsubscribe();
+      active = false;
+      unsubscribe?.();
     };
-  }, [refreshSession]);
+  }, [isAuthenticated, refreshSession]);
 
   const updateLocalProfile = useCallback((nextProfile: CustomerProfile) => {
     setProfile(nextProfile);
   }, []);
 
   const signInWithGoogle = useCallback(async (nextPath = '/conta') => {
+    const { getSupabaseBrowserClient } = await import('@/lib/supabase/client');
     const supabase = getSupabaseBrowserClient();
     if (!supabase) {
       return { error: 'Autenticação Supabase ainda não configurada neste ambiente.' };
@@ -114,6 +145,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    const { getSupabaseBrowserClient } = await import('@/lib/supabase/client');
     const supabase = getSupabaseBrowserClient();
     if (supabase) {
       await supabase.auth.signOut();

@@ -3,7 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Product, CartItem, FinishType, KitSettings } from '@/types';
 import { fetchProducts } from '@/lib/api';
-import { isSupabaseConfigured } from '@/lib/supabase/client';
+import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { useAuth } from '@/context/auth-context';
 import {
   calculateOrderDiscounts,
@@ -75,16 +75,29 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/kit-settings', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active && data?.settings) {
-          setKitSettings(sanitizeKitSettings(data.settings));
-        }
-      })
-      .catch(() => {});
+    const loadKitSettings = () => {
+      fetch('/api/kit-settings', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (active && data?.settings) {
+            setKitSettings(sanitizeKitSettings(data.settings));
+          }
+        })
+        .catch(() => {});
+    };
+
+    if ('requestIdleCallback' in window) {
+      const idleId = window.requestIdleCallback(loadKitSettings, { timeout: 2500 });
+      return () => {
+        active = false;
+        window.cancelIdleCallback(idleId);
+      };
+    }
+
+    const timer = window.setTimeout(loadKitSettings, 1200);
     return () => {
       active = false;
+      window.clearTimeout(timer);
     };
   }, []);
 

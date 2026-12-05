@@ -171,7 +171,7 @@ export function CookieConsentBanner() {
           <div className="bg-white w-full sm:max-w-lg max-h-[92dvh] flex flex-col border-t sm:border border-brand-border shadow-2xl overflow-hidden">
             <div className="shrink-0 flex items-start justify-between gap-3 px-5 py-4 border-b border-brand-border">
               <div>
-                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-brand-gold block">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-brand-goldDark block">
                   Privacidade EVORAH
                 </span>
                 <h3 className="font-serif text-xl font-medium text-brand-text mt-0.5">

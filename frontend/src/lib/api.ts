@@ -9,7 +9,7 @@ import {
   FulfillmentStatus,
   FinishType,
 } from '@/types';
-import { isSupabaseConfigured } from './supabase/client';
+import { isSupabaseConfigured } from './supabase/config';
 
 import { detectSupplierPlatform } from './suppliers';
 import {

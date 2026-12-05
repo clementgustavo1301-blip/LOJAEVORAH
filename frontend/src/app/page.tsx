@@ -13,9 +13,11 @@ import { ArrowRight } from 'lucide-react';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'EVORAH EXPERIENCE | Joias em Aço Cirúrgico 316L & Prata 925 À Prova D\'Água',
+  title: {
+    absolute: 'EVORAH EXPERIENCE | Joias Aço Cirúrgico 316L & Prata 925',
+  },
   description:
-    'Correntes, pulseiras, anéis e pingentes em Aço Cirúrgico 316L e Prata 925 que não escurecem na água, mar ou suor. Frete grátis para todo o Brasil, 5% OFF no PIX e Garantia Vitalícia.',
+    'Correntes, pulseiras, anéis e pingentes em Aço 316L e Prata 925 à prova d\'água. Não escurecem no mar ou suor. Frete grátis e Garantia Vitalícia.',
   alternates: {
     canonical: '/',
   },
@@ -94,7 +96,7 @@ const TRUST_BAR = [
         <div className="max-w-[1380px] mx-auto">
           <div className="flex items-end justify-between mb-8">
             <div>
-              <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-gold block mb-1">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-goldDark block mb-1">
                 Seleção Essencial
               </span>
               <h2 className="font-serif text-2xl sm:text-3xl font-normal text-brand-text tracking-tight">
@@ -112,11 +114,10 @@ const TRUST_BAR = [
 
           {bestSellers.length > 0 ? (
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-              {bestSellers.map((product, index) => (
+              {bestSellers.map((product) => (
                 <ProductCard
                   key={product.id}
                   product={product}
-                  priority={index < 2}
                 />
               ))}
             </div>
@@ -136,7 +137,7 @@ const TRUST_BAR = [
           <div className="max-w-[1380px] mx-auto">
             <div className="flex items-end justify-between mb-8">
               <div>
-                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-gold block mb-1">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-goldDark block mb-1">
                   Acabamento Dourado
                 </span>
                 <h2 className="font-serif text-2xl sm:text-3xl font-normal text-brand-text tracking-tight">
@@ -152,11 +153,10 @@ const TRUST_BAR = [
               </Link>
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-              {goldCollection.map((product, index) => (
+              {goldCollection.map((product) => (
                 <ProductCard
                   key={product.id}
                   product={product}
-                  priority={index < 2}
                 />
               ))}
             </div>
@@ -168,7 +168,7 @@ const TRUST_BAR = [
       <section className="border-b border-brand-border bg-white px-6 sm:px-10 lg:px-12 py-7">
         <div className="max-w-[1380px] mx-auto grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-10 divide-y sm:divide-y-0 sm:divide-x divide-brand-border">
           <div className="sm:pr-8 pt-3 sm:pt-0 first:pt-0">
-            <span className="text-[10px] font-mono text-brand-gold tracking-[0.2em] block mb-1">
+            <span className="text-[10px] font-mono text-brand-goldDark tracking-[0.2em] block mb-1">
               01
             </span>
             <h2 className="text-xs font-semibold text-brand-text uppercase tracking-[0.16em]">
@@ -180,7 +180,7 @@ const TRUST_BAR = [
           </div>
 
           <div className="sm:px-8 pt-5 sm:pt-0">
-            <span className="text-[10px] font-mono text-brand-gold tracking-[0.2em] block mb-1">
+            <span className="text-[10px] font-mono text-brand-goldDark tracking-[0.2em] block mb-1">
               02
             </span>
             <h2 className="text-xs font-semibold text-brand-text uppercase tracking-[0.16em]">
@@ -192,7 +192,7 @@ const TRUST_BAR = [
           </div>
 
           <div className="sm:pl-8 pt-5 sm:pt-0">
-            <span className="text-[10px] font-mono text-brand-gold tracking-[0.2em] block mb-1">
+            <span className="text-[10px] font-mono text-brand-goldDark tracking-[0.2em] block mb-1">
               03
             </span>
             <h2 className="text-xs font-semibold text-brand-text uppercase tracking-[0.16em]">
