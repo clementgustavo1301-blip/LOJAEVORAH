@@ -98,7 +98,9 @@ const ROTATION_INTERVAL_MS = 5600;
 export function HeroRotatingBanner() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [isInView, setIsInView] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
   const touchStartXRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -107,6 +109,17 @@ export function HeroRotatingBanner() {
     syncPreference();
     media.addEventListener('change', syncPreference);
     return () => media.removeEventListener('change', syncPreference);
+  }, []);
+
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsInView(entry.isIntersecting),
+      { threshold: 0.05 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
   }, []);
 
   const goToSlide = useCallback((index: number) => {
@@ -122,11 +135,13 @@ export function HeroRotatingBanner() {
     setActiveIndex((prev) => (prev - 1 + HERO_BANNERS.length) % HERO_BANNERS.length);
   }, []);
 
+  const effectivelyPaused = isPaused || !isInView || reducedMotion;
+
   useEffect(() => {
-    if (isPaused || reducedMotion) return;
+    if (effectivelyPaused) return;
     const timer = window.setInterval(goNext, ROTATION_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [isPaused, reducedMotion, activeIndex, goNext]);
+  }, [effectivelyPaused, activeIndex, goNext]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartXRef.current = e.touches[0]?.clientX ?? null;
@@ -158,6 +173,7 @@ export function HeroRotatingBanner() {
   return (
     <MotionConfig reducedMotion="user">
       <section
+        ref={sectionRef}
         aria-roledescription="carousel"
         aria-label="Campanha Editorial EVORAH Experience"
         onMouseEnter={() => setIsPaused(true)}
@@ -191,8 +207,10 @@ export function HeroRotatingBanner() {
                     placeholder="blur"
                     blurDataURL={banner.blurDataURL}
                     sizes="100vw"
-                    className={`object-cover ${banner.imagePositionClass} contrast-[1.04] brightness-[0.98] saturate-[1.03] transition-transform duration-[6000ms] ease-out motion-reduce:transition-none will-change-transform ${
-                      isActive && !reducedMotion ? 'scale-100' : 'scale-[1.045]'
+                    className={`object-cover ${banner.imagePositionClass} transition-transform duration-[6000ms] ease-out motion-reduce:transition-none ${
+                      isActive && isInView ? 'will-change-transform' : ''
+                    } ${
+                      isActive && !reducedMotion ? 'scale-100' : 'scale-[1.04]'
                     }`}
                   />
                 </div>
@@ -300,12 +318,12 @@ export function HeroRotatingBanner() {
                         <div className="w-full h-[2px] bg-white/20 overflow-hidden">
                           {isCurrent ? (
                             <motion.div
-                              key={`${activeIndex}-${isPaused ? 'paused' : 'playing'}`}
-                              initial={{ scaleX: isPaused || reducedMotion ? 1 : 0 }}
+                              key={`${activeIndex}-${effectivelyPaused ? 'paused' : 'playing'}`}
+                              initial={{ scaleX: effectivelyPaused ? 1 : 0 }}
                               animate={{ scaleX: 1 }}
                               transition={{
                                 duration:
-                                  isPaused || reducedMotion ? 0.2 : ROTATION_INTERVAL_MS / 1000,
+                                  effectivelyPaused ? 0.2 : ROTATION_INTERVAL_MS / 1000,
                                 ease: 'linear',
                               }}
                               style={{ transformOrigin: 'left' }}

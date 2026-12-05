@@ -41,10 +41,10 @@ export function AtelierManifesto({ blurDataURL }: AtelierManifestoProps) {
         <div className="relative max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 items-stretch">
           {/* Palco Fotográfico Editorial Assimétrico (7/12 no desktop) */}
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={{ opacity: 0.92 }}
             whileInView={{ opacity: 1 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             className="group relative lg:col-span-7 min-h-[320px] sm:min-h-[420px] lg:min-h-[580px] bg-[#060606] overflow-hidden"
           >
             <Image
@@ -79,10 +79,10 @@ export function AtelierManifesto({ blurDataURL }: AtelierManifestoProps) {
 
           {/* Manifesto Editorial (5/12 no desktop) */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0.01, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             className="relative lg:col-span-5 flex flex-col justify-center px-6 py-12 sm:px-10 sm:py-16 lg:py-20 lg:pl-6 lg:pr-12 xl:pr-16"
           >
             <div className="flex items-center gap-3 mb-5">

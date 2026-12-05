@@ -9,7 +9,7 @@
 
 html {
   font-size: 16px;
-  scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -20,7 +20,7 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
   font-variant-numeric: tabular-nums;
 }
 
@@ -72,8 +72,7 @@ body {
 }
 
 .offscreen-section {
-  content-visibility: auto;
-  contain-intrinsic-size: 1px 640px;
+  contain: layout style;
 }
 
 .no-scrollbar::-webkit-scrollbar {

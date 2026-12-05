@@ -1,21 +1,7 @@
 'use client';
 
 import React, { Suspense, useCallback, useEffect, useState } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-
-const PREFETCH_ROUTES = [
-  '/',
-  '/produtos',
-  '/produtos?category=aneis',
-  '/produtos?category=correntes',
-  '/produtos?bestSeller=true',
-  '/produto/corrente-grumet-masculina-2mm',
-  '/carrinho',
-  '/favoritos',
-  '/rastreio',
-  '/checkout',
-];
-let warmedInSession = false;
+import { usePathname, useSearchParams } from 'next/navigation';
 
 function NavRouteReset({ onRouteSettled }: { onRouteSettled: () => void }) {
   const pathname = usePathname();
@@ -30,48 +16,11 @@ function NavRouteReset({ onRouteSettled }: { onRouteSettled: () => void }) {
 }
 
 export function NavigationProgress() {
-  const pathname = usePathname();
-  const router = useRouter();
   const [navigating, setNavigating] = useState(false);
 
   const handleRouteSettled = useCallback(() => {
     setNavigating(false);
   }, []);
-
-  // Pré-carrega rotas principais em background (dev e prod) para navegação instantânea
-  useEffect(() => {
-    if (warmedInSession) return;
-    warmedInSession = true;
-
-    let cancelled = false;
-    let stepTimer: ReturnType<typeof setTimeout> | undefined;
-
-    const warmQueue = PREFETCH_ROUTES.filter((r) => r !== pathname);
-    let idx = 0;
-
-    const warmNext = () => {
-      if (cancelled || idx >= warmQueue.length) return;
-      router.prefetch(warmQueue[idx++]);
-      if (idx < warmQueue.length) {
-        stepTimer = setTimeout(warmNext, 60);
-      }
-    };
-
-    if ('requestIdleCallback' in window) {
-      const idleId = window.requestIdleCallback(warmNext, { timeout: 600 });
-      return () => {
-        cancelled = true;
-        window.cancelIdleCallback(idleId);
-        if (stepTimer) clearTimeout(stepTimer);
-      };
-    }
-
-    stepTimer = setTimeout(warmNext, 200);
-    return () => {
-      cancelled = true;
-      if (stepTimer) clearTimeout(stepTimer);
-    };
-  }, [pathname, router]);
 
   // Timeout de segurança para a barra nunca ficar presa em caso de cancelamento de rota
   useEffect(() => {
@@ -85,20 +34,7 @@ export function NavigationProgress() {
     };
   }, [navigating]);
 
-  // Prefetch sob demanda ao passar o ponteiro/tocar em qualquer link interno (ideal inclusive em dev)
   useEffect(() => {
-    const prefetched = new Set<string>(PREFETCH_ROUTES);
-
-    const prefetchTarget = (event: Event) => {
-      if (!(event.target instanceof Element)) return;
-      const anchor = event.target.closest('a[href]');
-      if (!anchor) return;
-      const href = anchor.getAttribute('href');
-      if (!href || !href.startsWith('/') || prefetched.has(href)) return;
-      prefetched.add(href);
-      router.prefetch(href);
-    };
-
     const handleClick = (event: MouseEvent) => {
       if (
         event.defaultPrevented ||
@@ -119,7 +55,14 @@ export function NavigationProgress() {
       const target = event.target.closest<HTMLAnchorElement>('a[href]');
       if (!target) return;
       const href = target.getAttribute('href');
-      if (!href || href.startsWith('#') || target.hasAttribute('download') || target.target === '_blank') return;
+      if (
+        !href ||
+        href.startsWith('#') ||
+        target.hasAttribute('download') ||
+        target.target === '_blank'
+      ) {
+        return;
+      }
 
       try {
         const dest = new URL(target.href, window.location.href);
@@ -134,15 +77,11 @@ export function NavigationProgress() {
       }
     };
 
-    document.addEventListener('pointerover', prefetchTarget, { passive: true });
-    document.addEventListener('touchstart', prefetchTarget, { passive: true });
     document.addEventListener('click', handleClick, { capture: true });
     return () => {
-      document.removeEventListener('pointerover', prefetchTarget);
-      document.removeEventListener('touchstart', prefetchTarget);
       document.removeEventListener('click', handleClick, { capture: true });
     };
-  }, [router]);
+  }, []);
 
   return (
     <>

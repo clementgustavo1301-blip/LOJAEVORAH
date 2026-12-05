@@ -93,7 +93,7 @@ export const ProductCard = memo(function ProductCard({
 
   return (
     <article
-      className={`group relative flex flex-col h-full bg-white border border-brand-border hover:border-brand-text/40 transition-colors duration-300 ${className}`}
+      className={`group relative flex flex-col h-full bg-white border border-brand-border hover:border-brand-text/40 transition-colors duration-300 [contain:layout_style] ${className}`}
     >
       {/* Frame Editorial 4:5 */}
       <div className="relative w-full aspect-[4/5] bg-white border-b border-brand-border overflow-hidden flex items-center justify-center">
@@ -116,7 +116,7 @@ export const ProductCard = memo(function ProductCard({
           onClick={handleWishlistClick}
           aria-label={isFavorite ? 'Remover dos favoritos' : 'Salvar nos favoritos'}
           aria-pressed={isFavorite}
-          className="absolute top-3 right-3 z-20 w-8 h-8 bg-white/90 backdrop-blur-sm border border-transparent hover:border-brand-border text-brand-textMuted hover:text-brand-text transition-all flex items-center justify-center"
+          className="absolute top-3 right-3 z-20 w-8 h-8 bg-white/95 border border-transparent hover:border-brand-border text-brand-textMuted hover:text-brand-text transition-colors flex items-center justify-center"
         >
           <Heart
             className={`w-3.5 h-3.5 stroke-[1.5] transition-transform active:scale-95 ${

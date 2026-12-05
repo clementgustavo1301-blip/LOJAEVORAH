@@ -295,7 +295,7 @@ export function KitBuilderClient({
         </section>
 
         {/* Barra de Filtros */}
-        <div className="sticky top-16 sm:top-20 z-30 bg-white/95 backdrop-blur-md border-b border-brand-border">
+        <div className="sticky top-16 sm:top-20 z-30 bg-white border-b border-brand-border">
           <div className="max-w-[1280px] mx-auto px-6 sm:px-10 lg:px-12 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
               <button

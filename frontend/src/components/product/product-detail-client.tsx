@@ -531,7 +531,7 @@ export function ProductDetailClient({
       </div>
 
       {/* Barra Fixa Inferior Mobile-First (Ação Imediata no Polegar) */}
-      <div className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-brand-border px-4 py-2.5 flex items-center justify-between gap-2.5 shadow-luxury">
+      <div className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-brand-border px-4 py-2.5 flex items-center justify-between gap-2.5 shadow-luxury">
         <div className="min-w-0">
           <span className="block text-[10px] uppercase tracking-[0.14em] text-brand-textMuted truncate">
             {FINISH_DETAILS[selectedFinish]?.short}

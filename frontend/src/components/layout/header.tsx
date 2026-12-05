@@ -68,7 +68,7 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-brand-border select-none">
+      <header className="sticky top-0 z-40 w-full bg-white border-b border-brand-border select-none">
         <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-6 xl:px-10 h-16 sm:h-20 flex items-center justify-between gap-2 lg:gap-4 xl:gap-6">
           {/* Esquerda: Menu mobile + Logo Oficial EVORAH EXPERIENCE */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
