@@ -84,3 +84,152 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* EVORAH Category Jewelry Icon Hover Micro-Animations */
+@keyframes evorahChainTop {
+  0%, 100% { transform: translate(0, 0); }
+  45% { transform: translate(2.2px, -2.2px); }
+}
+
+@keyframes evorahChainBottom {
+  0%, 100% { transform: translate(0, 0); }
+  45% { transform: translate(-2.2px, 2.2px); }
+}
+
+@keyframes evorahChainCenter {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  45% { transform: rotate(-5deg) scale(1.04); }
+}
+
+@keyframes evorahRingLift {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  40% { transform: translateY(-2.4px) rotate(-4deg); }
+  75% { transform: translateY(-1px) rotate(1.5deg); }
+}
+
+@keyframes evorahSparkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.75) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.22) rotate(45deg); }
+}
+
+@keyframes evorahBraceletRock {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  35% { transform: translateY(-2px) rotate(4.5deg); }
+  70% { transform: translateY(-1px) rotate(-2.5deg); }
+}
+
+@keyframes evorahPendantSway {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(8deg); }
+  55% { transform: rotate(-5.5deg); }
+  78% { transform: rotate(2.5deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes evorahCordOuter {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  45% { transform: translateY(1.6px) scaleY(1.03); }
+}
+
+@keyframes evorahCordInner {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-1.8px); }
+}
+
+@keyframes evorahHoopLeft {
+  0% { transform: rotate(0deg); }
+  30% { transform: rotate(7deg); }
+  65% { transform: rotate(-4deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes evorahHoopRight {
+  0% { transform: rotate(0deg); }
+  35% { transform: rotate(-7deg); }
+  70% { transform: rotate(4deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.evorah-ico-part {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 350ms cubic-bezier(0.16, 1, 0.3, 1), opacity 300ms ease;
+}
+
+.evorah-ico-pendant {
+  transform-origin: 28px 20.5px;
+}
+
+.evorah-ico-hoop-left {
+  transform-origin: 19px 12px;
+}
+
+.evorah-ico-hoop-right {
+  transform-origin: 37px 16px;
+}
+
+.evorah-ico-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.45;
+}
+
+.group:hover .evorah-ico-chain-top,
+.group:focus-visible .evorah-ico-chain-top {
+  animation: evorahChainTop 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .evorah-ico-chain-bottom,
+.group:focus-visible .evorah-ico-chain-bottom {
+  animation: evorahChainBottom 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .evorah-ico-chain-center,
+.group:focus-visible .evorah-ico-chain-center {
+  animation: evorahChainCenter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .evorah-ico-ring,
+.group:focus-visible .evorah-ico-ring {
+  animation: evorahRingLift 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .evorah-ico-sparkle,
+.group:focus-visible .evorah-ico-sparkle {
+  animation: evorahSparkle 0.95s ease-in-out infinite;
+}
+
+.group:hover .evorah-ico-sparkle-delay,
+.group:focus-visible .evorah-ico-sparkle-delay {
+  animation: evorahSparkle 0.95s ease-in-out 0.28s infinite;
+}
+
+.group:hover .evorah-ico-bracelet,
+.group:focus-visible .evorah-ico-bracelet {
+  animation: evorahBraceletRock 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .evorah-ico-pendant,
+.group:focus-visible .evorah-ico-pendant {
+  animation: evorahPendantSway 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .evorah-ico-cord-outer,
+.group:focus-visible .evorah-ico-cord-outer {
+  animation: evorahCordOuter 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .evorah-ico-cord-inner,
+.group:focus-visible .evorah-ico-cord-inner {
+  animation: evorahCordInner 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .evorah-ico-hoop-left,
+.group:focus-visible .evorah-ico-hoop-left {
+  animation: evorahHoopLeft 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .evorah-ico-hoop-right,
+.group:focus-visible .evorah-ico-hoop-right {
+  animation: evorahHoopRight 1s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+}

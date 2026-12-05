@@ -1,12 +1,13 @@
 'use client';
 
-import React, { memo } from 'react';
+import React, { memo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Product } from '@/types';
 import { useCart } from '@/context/cart-context';
 import { Rating } from '@/components/ui/rating';
-import { Heart, Plus, Truck } from 'lucide-react';
+import { Check, Heart, ShoppingBag, Truck } from 'lucide-react';
 
 interface ProductCardProps {
   product: Product;
@@ -19,7 +20,9 @@ export const ProductCard = memo(function ProductCard({
   className = '',
   priority = false,
 }: ProductCardProps) {
+  const router = useRouter();
   const { addToCart, isWishlisted, toggleWishlist } = useCart();
+  const [justAdded, setJustAdded] = useState(false);
 
   const isFavorite = isWishlisted(product.id);
   const currentPrice = product.promotionalPrice || product.price;
@@ -59,8 +62,24 @@ export const ProductCard = memo(function ProductCard({
       product,
       product.availableFinishes[0] || 'silver',
       product.availableSizes[0] || undefined,
-      1
+      1,
+      true
     );
+    setJustAdded(true);
+    window.setTimeout(() => setJustAdded(false), 1400);
+  };
+
+  const handleBuyNow = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addToCart(
+      product,
+      product.availableFinishes[0] || 'silver',
+      product.availableSizes[0] || undefined,
+      1,
+      false
+    );
+    router.push('/checkout');
   };
 
   const handleWishlistClick = (e: React.MouseEvent) => {
@@ -97,7 +116,7 @@ export const ProductCard = memo(function ProductCard({
           onClick={handleWishlistClick}
           aria-label={isFavorite ? 'Remover dos favoritos' : 'Salvar nos favoritos'}
           aria-pressed={isFavorite}
-          className="absolute top-3 right-3 z-10 w-8 h-8 bg-white/85 backdrop-blur-xs border border-transparent hover:border-brand-border text-brand-textMuted hover:text-brand-text transition-all flex items-center justify-center"
+          className="absolute top-3 right-3 z-20 w-8 h-8 bg-white/90 backdrop-blur-sm border border-transparent hover:border-brand-border text-brand-textMuted hover:text-brand-text transition-all flex items-center justify-center"
         >
           <Heart
             className={`w-3.5 h-3.5 stroke-[1.5] transition-transform active:scale-95 ${
@@ -135,15 +154,29 @@ export const ProductCard = memo(function ProductCard({
           )}
         </Link>
 
-        {/* Barra de Adição Rápida (sempre visível para toque no mobile; aparece no hover no desktop) */}
-        <div className="absolute inset-x-2 bottom-2 sm:inset-x-3 sm:bottom-3 z-10 opacity-100 translate-y-0 sm:opacity-0 sm:translate-y-1.5 sm:group-hover:opacity-100 sm:group-hover:translate-y-0 transition-all duration-200">
+        {/* Ações Rápidas (sempre visíveis no mobile; surgem suavemente no hover/foco no desktop) */}
+        <div className="absolute inset-x-2 bottom-2 sm:inset-x-2.5 sm:bottom-2.5 z-20 flex items-center gap-1.5 opacity-100 translate-y-0 pointer-events-auto sm:opacity-0 sm:translate-y-2 sm:pointer-events-none sm:group-hover:opacity-100 sm:group-hover:translate-y-0 sm:group-hover:pointer-events-auto sm:group-focus-within:opacity-100 sm:group-focus-within:translate-y-0 sm:group-focus-within:pointer-events-auto transition-all duration-200 ease-out">
           <button
             type="button"
             onClick={handleQuickAdd}
-            className="w-full h-8 sm:h-9 bg-[#0A0A0A]/92 text-white hover:bg-brand-gold hover:text-[#0A0A0A] active:bg-brand-gold active:text-[#0A0A0A] active:scale-[0.98] flex items-center justify-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em] transition-all"
+            title="Adicionar ao carrinho"
+            aria-label={`Adicionar ${product.name} ao carrinho`}
+            className="h-9 w-9 sm:w-auto sm:flex-1 sm:px-2.5 shrink-0 bg-white/95 text-[#0A0A0A] border border-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-white active:scale-[0.98] flex items-center justify-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] whitespace-nowrap shadow-sm transition-colors"
           >
-            <Plus className="w-3.5 h-3.5 stroke-[1.75]" />
-            <span>Adicionar</span>
+            {justAdded ? (
+              <Check className="w-3.5 h-3.5 stroke-[2] shrink-0" />
+            ) : (
+              <ShoppingBag className="w-3.5 h-3.5 stroke-[1.75] shrink-0" />
+            )}
+            <span className="hidden sm:inline">{justAdded ? 'Na sacola' : 'Carrinho'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleBuyNow}
+            aria-label={`Comprar ${product.name} agora`}
+            className="h-9 flex-1 px-2.5 bg-[#0A0A0A] text-white hover:bg-brand-gold hover:text-[#0A0A0A] active:bg-brand-gold active:text-[#0A0A0A] active:scale-[0.98] flex items-center justify-center text-[10px] font-semibold uppercase tracking-[0.14em] whitespace-nowrap shadow-sm transition-colors"
+          >
+            <span>Comprar</span>
           </button>
         </div>
       </div>

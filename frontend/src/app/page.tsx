@@ -226,22 +226,40 @@ const TRUST_BAR = [
             </Link>
           </div>
 
-          <div className="grid grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
             {CATEGORIES.map((cat) => (
               <Link
                 key={cat.slug}
                 href={`/produtos?category=${cat.slug}`}
-                className="group flex flex-col items-center gap-4 py-7 sm:py-8 bg-white border border-brand-border hover:border-brand-text transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-text"
+                className="group relative flex flex-col items-center gap-4 py-7 sm:py-9 px-3 bg-white border border-brand-border hover:border-[#0A0A0A] hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(10,10,10,0.06)] transition-all duration-300 ease-out active:scale-[0.99] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-text"
               >
-                <span className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full border border-brand-border flex items-center justify-center text-brand-gold transition-colors duration-300 group-hover:bg-[#0A0A0A] group-hover:border-[#0A0A0A]">
+                {/* Filete dourado superior que se revela no hover */}
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-0 h-[2px] bg-brand-gold scale-x-0 group-hover:scale-x-100 group-focus-visible:scale-x-100 origin-center transition-transform duration-500 ease-out"
+                />
+
+                {/* Medalhão duplo arquitetônico */}
+                <span className="relative w-[76px] h-[76px] sm:w-[88px] sm:h-[88px] rounded-full bg-brand-background/70 border border-brand-border flex items-center justify-center text-brand-gold transition-all duration-300 ease-out group-hover:bg-[#0A0A0A] group-hover:border-[#0A0A0A] group-hover:shadow-[0_10px_24px_rgba(10,10,10,0.18)] group-focus-visible:bg-[#0A0A0A] group-focus-visible:border-[#0A0A0A]">
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-1.5 rounded-full border border-brand-gold/25 transition-all duration-500 group-hover:scale-105 group-hover:border-brand-gold/55"
+                  />
                   <CategoryIcon
                     name={cat.slug}
-                    className="w-8 h-8 sm:w-9 sm:h-9 transition-transform duration-300 group-hover:scale-110"
+                    className="relative z-10 w-11 h-11 sm:w-12 sm:h-12 transition-transform duration-300 ease-out group-hover:scale-[1.06]"
                   />
                 </span>
-                <span className="text-[11px] uppercase tracking-[0.16em] font-medium text-brand-text group-hover:text-brand-gold transition-colors">
-                  {cat.name}
-                </span>
+
+                <div className="flex flex-col items-center gap-1.5">
+                  <span className="text-[11px] uppercase tracking-[0.18em] font-semibold text-brand-text group-hover:text-brand-gold transition-colors duration-300">
+                    {cat.name}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="w-5 h-[1px] bg-brand-border group-hover:w-8 group-hover:bg-brand-gold transition-all duration-300"
+                  />
+                </div>
               </Link>
             ))}
           </div>

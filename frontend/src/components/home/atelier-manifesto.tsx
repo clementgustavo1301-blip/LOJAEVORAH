@@ -100,13 +100,13 @@ export function AtelierManifesto({ blurDataURL }: AtelierManifestoProps) {
               <span className="italic font-light text-brand-gold">tempo</span> e aos elementos.
             </h2>
 
-            <p className="text-sm sm:text-[15px] text-white/72 font-light leading-[1.7] max-w-[44ch] mb-9">
+            <p className="text-sm sm:text-[15px] text-white/75 font-light leading-[1.7] max-w-[44ch] mb-9">
               Do mar ao treino, cada elo e cada face em Aço Cirúrgico 316L e Prata 925 preservam o
               polimento original sem oxidar, escurecer ou irritar a pele.
             </p>
 
             {/* Régua Arquitetônica de Materiais & Garantia */}
-            <div className="grid grid-cols-3 border-y border-white/12 divide-x divide-white/12 py-5 mb-9">
+            <div className="grid grid-cols-3 border-y border-white/15 divide-x divide-white/15 py-5 mb-9">
               {CRAFT_PILLARS.map((pillar, idx) => (
                 <div
                   key={pillar.value}
