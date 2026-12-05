@@ -5,6 +5,16 @@ import { FooterNewsletter } from '@/components/layout/footer-newsletter';
 import { TrustSeals } from '@/components/ui/trust-seals';
 import { CookiePreferencesTrigger } from '@/components/privacy/cookie-preferences-trigger';
 
+// Bandeiras aceitas no checkout (Mercado Pago): Pix + cartão de crédito.
+const PAYMENT_METHODS = [
+  { id: 'pix', label: 'Pix', className: 'text-[#32BCAD]' },
+  { id: 'visa', label: 'VISA', className: 'text-[#1A1F71] italic' },
+  { id: 'mastercard', label: 'Mastercard', className: 'text-[#EB001B]' },
+  { id: 'elo', label: 'elo', className: 'text-[#0055A5]' },
+  { id: 'amex', label: 'AMEX', className: 'text-[#2E77BC]' },
+  { id: 'hipercard', label: 'Hipercard', className: 'text-[#B22234]' },
+] as const;
+
 export function Footer() {
   const currentYear = new Date().getFullYear();
 
@@ -134,6 +144,33 @@ export function Footer() {
 
       {/* Selos de Segurança SSL e Compra Garantida */}
       <TrustSeals variant="footer-band" />
+
+      {/* Formas de pagamento — bandeiras dos cartões + Pix */}
+      <div className="border-t border-brand-border bg-white">
+        <div className="max-w-[1240px] mx-auto px-6 sm:px-10 lg:px-12 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="text-center sm:text-left">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-text">
+              Formas de pagamento
+            </p>
+            <p className="text-[11px] text-brand-textMuted mt-1">
+              Pagamento seguro via Mercado Pago • Pix com 5% OFF • Cartão em até 6x sem juros
+            </p>
+          </div>
+          <div
+            className="flex flex-wrap items-center justify-center gap-2"
+            aria-label="Bandeiras aceitas: Pix, Visa, Mastercard, Elo, American Express e Hipercard"
+          >
+            {PAYMENT_METHODS.map((method) => (
+              <span
+                key={method.id}
+                className={`inline-flex items-center justify-center h-7 min-w-12 px-2.5 border border-brand-border bg-white text-[11px] font-bold tracking-wide ${method.className}`}
+              >
+                {method.label}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
 
       {/* Barra Inferior */}
       <div className="border-t border-brand-border py-5 px-6 sm:px-10 lg:px-12 text-[11px] text-brand-textMuted bg-brand-background">
