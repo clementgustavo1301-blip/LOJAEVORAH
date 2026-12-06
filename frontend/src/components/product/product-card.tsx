@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { Product } from '@/types';
 import { useCart } from '@/context/cart-context';
 import { Rating } from '@/components/ui/rating';
-import { Check, Heart, ShoppingBag, Truck } from 'lucide-react';
+import { Check, Gift, Heart, ShoppingBag, Truck } from 'lucide-react';
 
 interface ProductCardProps {
   product: Product;
@@ -97,17 +97,21 @@ export const ProductCard = memo(function ProductCard({
     >
       {/* Frame Editorial 4:5 */}
       <div className="relative w-full aspect-[4/5] bg-white border-b border-brand-border overflow-hidden flex items-center justify-center">
-        {/* Único Badge Discreto (Desconto ou Novo) */}
-        <div className="absolute top-3 left-3 z-10 pointer-events-none">
+        {/* Badges arredondados (desconto/novo + Monte seu Kit) */}
+        <div className="absolute top-3 left-3 z-10 flex flex-col items-start gap-1.5 pointer-events-none">
           {discountPercent !== null ? (
-            <span className="inline-block px-2.5 py-1 bg-[#0A0A0A] text-white text-[10px] font-medium uppercase tracking-[0.14em] tabular-nums">
-              -{discountPercent}%
+            <span className="inline-flex items-center rounded-full px-3 py-1.5 bg-brand-gold text-[#0A0A0A] text-[10px] font-bold uppercase tracking-[0.08em] tabular-nums shadow-sm">
+              {discountPercent}% OFF
             </span>
           ) : product.isNew ? (
-            <span className="inline-block px-2.5 py-1 bg-white/95 text-brand-text border border-brand-border text-[10px] font-medium uppercase tracking-[0.14em]">
+            <span className="inline-flex items-center rounded-full px-3 py-1.5 bg-white/95 text-brand-text border border-brand-border text-[10px] font-bold uppercase tracking-[0.08em] shadow-sm">
               Novo
             </span>
           ) : null}
+          <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 bg-[#0A0A0A] text-white border border-brand-gold/70 text-[10px] font-bold uppercase tracking-[0.06em] shadow-sm">
+            <Gift className="w-3.5 h-3.5 text-brand-gold shrink-0" strokeWidth={2} />
+            Monte seu Kit até 10% OFF
+          </span>
         </div>
 
         {/* Botão Favoritar Minimalista */}
