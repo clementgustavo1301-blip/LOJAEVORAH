@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { Product } from '@/types';
 import { useCart } from '@/context/cart-context';
 import { Rating } from '@/components/ui/rating';
-import { Check, Gift, Heart, ShoppingBag, Truck } from 'lucide-react';
+import { Check, Heart, ShoppingBag, Truck } from 'lucide-react';
 
 interface ProductCardProps {
   product: Product;
@@ -108,10 +108,6 @@ export const ProductCard = memo(function ProductCard({
               Novo
             </span>
           ) : null}
-          <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 bg-[#0A0A0A] text-white border border-brand-gold/70 text-[10px] font-bold uppercase tracking-[0.06em] shadow-sm">
-            <Gift className="w-3.5 h-3.5 text-brand-gold shrink-0" strokeWidth={2} />
-            Monte seu Kit até 10% OFF
-          </span>
         </div>
 
         {/* Botão Favoritar Minimalista */}

@@ -91,6 +91,27 @@ const TRUST_BAR = [
         </div>
       </section>
 
+      {/* Monte seu Kit — faixa promocional arredondada */}
+      <section className="bg-white px-4 sm:px-10 lg:px-12 pt-6 sm:pt-8">
+        <div className="max-w-[1380px] mx-auto rounded-[28px] bg-[#0A0A0A] text-white text-center px-6 py-8 sm:py-10 shadow-sm">
+          <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.28em] text-brand-gold block mb-2">
+            Natal EVORAH
+          </span>
+          <h2 className="text-3xl sm:text-5xl font-extrabold uppercase tracking-tight leading-none">
+            Monte seu Kit <span className="text-brand-gold">até 10% OFF</span>
+          </h2>
+          <p className="text-sm sm:text-base text-white/80 mt-3">
+            Escolha de 2 a 5 peças: 2 peças 5% OFF • 3 peças 8% OFF • 4+ peças 10% OFF
+          </p>
+          <Link
+            href="/monte-seu-kit"
+            className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-brand-gold px-7 text-[11px] font-bold uppercase tracking-[0.16em] text-[#0A0A0A] transition-colors hover:bg-white"
+          >
+            Criar meu kit
+          </Link>
+        </div>
+      </section>
+
       {/* 2. Mais Vendidos */}
       <section className="py-12 sm:py-16 px-6 sm:px-10 lg:px-12 border-b border-brand-border bg-white">
         <div className="max-w-[1380px] mx-auto">
