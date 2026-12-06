@@ -167,7 +167,7 @@ export interface OrderDiscountCalculationResult {
 
 /**
  * Computes exact kit, coupon, and PIX discounts consistently between client and server.
- * Guarantees that kit items NEVER exceed the hard 10% maximum discount cap (even with PIX).
+ * Kit discount accumulates with the 5% PIX discount, reaching up to 15% OFF.
  */
 export function calculateOrderDiscounts(
   input: OrderDiscountCalculationInput
@@ -202,13 +202,7 @@ export function calculateOrderDiscounts(
     const regularPixDiscount = regularAfterCoupon * 0.05;
 
     if (kitSubtotal > 0 && kitDiscount > 0) {
-      const maxKitDiscountAllowed = kitSubtotal * (Math.min(safeSettings.maxDiscountPercent, HARD_MAX_KIT_DISCOUNT_PERCENT) / 100);
-      const remainingKitRoom = Math.max(0, maxKitDiscountAllowed - kitDiscount);
-      const uncappedKitPix = Math.max(0, kitSubtotal - kitDiscount) * 0.05;
-      const kitPixDiscount = Math.min(uncappedKitPix, remainingKitRoom);
-      if (kitPixDiscount < uncappedKitPix - 0.005) {
-        kitDiscountCapApplied = true;
-      }
+      const kitPixDiscount = kitSubtotal * 0.05;
       pixDiscount = roundCurrency(regularPixDiscount + kitPixDiscount);
     } else {
       const afterCoupon = Math.max(0, subtotal - couponDiscount);
