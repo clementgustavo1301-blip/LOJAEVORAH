@@ -127,16 +127,6 @@ export function HeroRotatingBanner() {
     return () => observer.disconnect();
   }, []);
 
-  const goToSlide = useCallback(
-    (index: number) => {
-      const total = HERO_BANNERS.length;
-      const next = ((index % total) + total) % total;
-      ensureSlideLoaded(next);
-      setHasTransitioned(true);
-      setActiveIndex(next);
-    },
-    [ensureSlideLoaded]
-  );
 
   const goNext = useCallback(() => {
     setHasTransitioned(true);
@@ -297,63 +287,8 @@ export function HeroRotatingBanner() {
               </Link>
             </div>
 
-            {/* Régua Arquitetônica de Slides + Setas Discretas */}
-            <div className="flex items-center justify-between lg:justify-end gap-4 pt-2 lg:pt-0 pointer-events-auto">
-              <div
-                role="tablist"
-                aria-label="Selecionar destaque da campanha"
-                className="grid grid-cols-4 gap-2 sm:gap-3 flex-1 lg:flex-initial lg:w-[340px]"
-              >
-                {HERO_BANNERS.map((slide, idx) => {
-                  const isCurrent = idx === activeIndex;
-                  return (
-                    <button
-                      key={slide.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isCurrent}
-                      aria-label={`Slide ${slide.indexLabel}: ${slide.shortLabel}`}
-                      onClick={() => goToSlide(idx)}
-                      className="group/tab text-left py-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brand-gold"
-                    >
-                      <div className="flex items-center justify-between gap-1 mb-1.5">
-                        <span
-                          className={`font-mono text-[10px] tabular-nums transition-colors ${
-                            isCurrent
-                              ? 'text-brand-gold font-semibold'
-                              : 'text-white/70 group-hover/tab:text-white'
-                          }`}
-                        >
-                          {slide.indexLabel}
-                        </span>
-                        <span
-                          className={`hidden sm:inline text-[9.5px] uppercase tracking-[0.12em] truncate transition-colors ${
-                            isCurrent
-                              ? 'text-white font-medium'
-                              : 'text-white/65 group-hover/tab:text-white/95'
-                          }`}
-                        >
-                          {slide.shortLabel}
-                        </span>
-                      </div>
-
-                      <div className="w-full h-[2px] bg-white/20 overflow-hidden">
-                        {isCurrent ? (
-                          <div
-                            key={`${activeIndex}-${effectivelyPaused ? 'paused' : 'playing'}`}
-                            className={`h-full w-full bg-brand-gold ${
-                              effectivelyPaused ? 'scale-x-100' : 'evorah-hero-progress'
-                            }`}
-                          />
-                        ) : (
-                          <div className="h-full w-0 bg-white/50 group-hover/tab:w-full transition-all duration-300" />
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
+            {/* Setas discretas do hero */}
+            <div className="flex items-center justify-end gap-4 pt-2 lg:pt-0 pointer-events-auto">
               <div className="hidden sm:flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
