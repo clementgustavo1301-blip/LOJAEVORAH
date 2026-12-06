@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCart } from '@/context/cart-context';
 import { useAuth } from '@/context/auth-context';
 import { calculateOrderDiscounts } from '@/lib/kit-pricing';
@@ -92,7 +93,14 @@ export default function CheckoutPage() {
     coupon,
     clearCart,
   } = useCart();
-  const { profile, isAuthenticated, supabaseConfigured } = useAuth();
+  const router = useRouter();
+  const { profile, isAuthenticated, loading: authLoading, supabaseConfigured } = useAuth();
+
+  useEffect(() => {
+    if (!authLoading && items.length > 0 && !isAuthenticated) {
+      router.replace('/entrar?next=/checkout');
+    }
+  }, [authLoading, isAuthenticated, items.length, router]);
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [savedAddresses, setSavedAddresses] = useState<CustomerAddress[]>([]);
@@ -505,6 +513,10 @@ export default function CheckoutPage() {
 
   const handleNextStep = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isAuthenticated) {
+      router.replace('/entrar?next=/checkout');
+      return;
+    }
     setCheckoutError(null);
     if (step === 1 && !isValidCpf(formData.cpf)) {
       setCheckoutError('Informe um CPF válido.');
@@ -551,6 +563,10 @@ export default function CheckoutPage() {
   }, [formData, items, subtotal, discount, pixDiscount, shippingFee]);
 
   const handleFinalizeOrder = async () => {
+    if (!isAuthenticated) {
+      router.replace('/entrar?next=/checkout');
+      return;
+    }
     setCheckoutError(null);
     if (honeypot.trim().length > 0) {
       setCheckoutError('Requisição bloqueada pela proteção anti-robô.');
@@ -611,6 +627,10 @@ export default function CheckoutPage() {
   };
 
   const handleCardBrickSubmit = async (brickData: MercadoPagoCardSubmitData) => {
+    if (!isAuthenticated) {
+      router.replace('/entrar?next=/checkout');
+      throw new Error('Entre na sua conta para finalizar a compra.');
+    }
     setCheckoutError(null);
     if (honeypot.trim().length > 0) {
       setCheckoutError('Requisição bloqueada pela proteção anti-robô.');
@@ -726,6 +746,19 @@ export default function CheckoutPage() {
       setTimeout(() => setCopiedPix(false), 3000);
     }
   };
+
+  if (items.length > 0 && step !== 4 && (authLoading || !isAuthenticated)) {
+    return (
+      <div className="w-full min-h-[60vh] bg-brand-background flex flex-col items-center justify-center p-6 text-center">
+        <Loader2 className="w-6 h-6 animate-spin text-brand-gold mb-3" />
+        <h2 className="text-base font-medium text-brand-text mb-2">Entre na sua conta para comprar</h2>
+        <p className="text-sm text-brand-textMuted mb-5">Sua sacola fica salva e você volta direto para o checkout.</p>
+        <Link href="/entrar?next=/checkout" className="h-10 px-6 rounded-sm bg-brand-text text-white font-semibold text-xs uppercase tracking-wider flex items-center justify-center hover:bg-brand-accent transition-colors">
+          Entrar ou criar conta
+        </Link>
+      </div>
+    );
+  }
 
   if (items.length === 0 && step !== 4) {
     return (

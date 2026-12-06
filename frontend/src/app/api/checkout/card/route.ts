@@ -56,6 +56,14 @@ export async function POST(req: Request) {
       );
     }
 
+    const authenticatedUserId = await resolveAuthenticatedUserId();
+    if (!authenticatedUserId) {
+      return NextResponse.json(
+        { success: false, code: 'AUTH_REQUIRED', error: 'Entre na sua conta para finalizar a compra.' },
+        { status: 401 }
+      );
+    }
+
     const body = await req.json();
 
     if (isHoneypotTripped(body)) {
@@ -109,8 +117,6 @@ export async function POST(req: Request) {
 
     const accessToken = getMercadoPagoAccessToken();
     const nowIso = new Date().toISOString();
-    const authenticatedUserId = await resolveAuthenticatedUserId();
-
     if (accessToken) {
       if (!body.token || !body.payment_method_id) {
         return NextResponse.json(
