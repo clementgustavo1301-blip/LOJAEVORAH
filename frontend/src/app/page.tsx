@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     siteName: 'EVORAH EXPERIENCE',
     title: 'EVORAH EXPERIENCE | Joias em Aço Cirúrgico 316L & Prata 925',
     description:
-      'Joias à prova d\'água e hipoalergênicas com Garantia Vitalícia contra oxidação, frete grátis e até 10% OFF montando seu Kit.',
+      'Joias à prova d\'água e hipoalergênicas com Garantia Vitalícia contra oxidação, frete grátis e até 15% OFF acumulativo montando seu Kit.',
     url: '/',
     images: [
       {
@@ -214,7 +214,7 @@ const TRUST_BAR = [
               03
             </span>
             <h2 className="text-xs font-semibold text-brand-text uppercase tracking-[0.16em]">
-              Monte seu Kit até 10% OFF
+              Monte seu Kit até 15% OFF acumulativo
             </h2>
             <p className="text-xs text-brand-textMuted mt-1 leading-relaxed">
               Combine correntes, pulseiras e anéis no mesmo banho com desconto automático.{' '}

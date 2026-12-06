@@ -50,7 +50,7 @@ const HERO_BANNERS: HeroBannerSlide[] = [
       'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDABIMDhAOCxIQDxAUExIVGy0dGxkZGzcoKiEtQjpFREA6Pz5IUWhYSE1iTj4/WntcYmtvdHZ0RleAiX9xiGhydHD/2wBDARMUFBsYGzUdHTVwSz9LcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHD/wAARCAAOABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDiiKt2UU9yyxWqEuoLlh/CB3qso3OF6Zq9pOoDT4Z5Y0JuGwqk9AKTCK11NM+Ip7WC1SBB5sOd5fkSD3H9aKwSS0rk9ScUUJJA5Nn/2Q==',
     alt: 'Composição editorial em camadas combinando corrente veneziana em Prata 925, corrente grumet em ouro 18k, anel sinete escovado e pulseira sob luz natural de estúdio',
     imagePositionClass: 'object-[70%_28%] md:object-[86%_30%]',
-    eyebrow: 'Atelier EVORAH • Até 10% OFF',
+    eyebrow: 'Fim de ano EVORAH • Até 15% OFF acumulativo',
     titlePrefix: 'Combine prata e ouro,',
     titleHighlight: 'monte seu kit.',
     subtitle:

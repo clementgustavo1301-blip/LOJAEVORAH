@@ -6,7 +6,7 @@ export const DEFAULT_KIT_SETTINGS: KitSettings = {
   enabled: true,
   title: 'Monte seu Kit EVORAH',
   subtitle:
-    'Combine correntes, pulseiras, anéis e pingentes no mesmo estilo e desbloqueie até 10% OFF.',
+    'Combine correntes, pulseiras, anéis e pingentes no mesmo estilo e desbloqueie até 15% OFF acumulativo com o Pix.',
   minItems: 2,
   maxItems: 5,
   maxDiscountPercent: 10,
